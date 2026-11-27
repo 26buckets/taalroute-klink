@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import '../public/taalroute-menu/header-controls.css';
 import '../public/taalroute-menu/app-chooser.css';
-import '../public/taalroute-menu/menu-controls.css';
+import '../public/taalroute-menu/menu-controls.css?v=menu-review-20261128';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import './learner-ui.css';

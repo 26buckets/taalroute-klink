@@ -83,3 +83,62 @@
 nav.taalroute-suite-links .tr-klink-wordmark{display:inline-block;flex:none;width:50px;height:17px;padding:0!important;border:0!important;font-size:0!important;line-height:0!important;background:url('./klink.svg') no-repeat left center;background-size:contain;color:transparent!important}
 [data-theme=dark] nav.taalroute-suite-links .tr-klink-wordmark{background-image:url('./klink-dark.svg')}
 nav.taalroute-suite-links [data-app-id=klink] :is(.taalroute-beta,.suite-beta){--app-accent:#482c46;--app-color:#482c46}
+
+/* Canonical app chooser, 27 November 2026. Generated from app-register.json. */
+nav.taalroute-suite-links.taalroute-suite-links{min-width:min(296px,calc(100vw - 24px))!important;max-height:calc(100dvh - 80px);overflow-y:auto;box-sizing:border-box;background:#fff!important;color:#233a58!important;border-color:#d9e1e8!important}
+nav.taalroute-suite-links .tr-suite-row.tr-suite-row{color:#233a58!important;background:transparent!important}
+nav.taalroute-suite-links .tr-suite-row>img{filter:none!important;mix-blend-mode:normal!important;background:transparent!important;opacity:1!important}
+nav.taalroute-suite-links .tr-suite-row>img:first-of-type{display:block!important}
+nav.taalroute-suite-links .tr-suite-row>img:nth-of-type(n+2){display:none!important}
+nav.taalroute-suite-links .tr-suite-row>:is(span,.tr-suite-label){border-left-color:#d9e1e8!important;color:inherit!important}
+nav.taalroute-suite-links .tr-suite-row:is(:hover,:focus-visible){background:#edf2f7!important}
+nav.taalroute-suite-links :is(.taalroute-beta,.suite-beta){margin-left:auto!important;border-color:var(--tr-triangle)!important;color:color-mix(in srgb,var(--tr-triangle) 65%,#142031)!important;background:color-mix(in srgb,var(--tr-triangle) 6%,#fff)!important}
+[data-theme=dark] nav.taalroute-suite-links.taalroute-suite-links{background:#172232!important;color:#e7edf5!important;border-color:#334155!important}
+[data-theme=dark] nav.taalroute-suite-links .tr-suite-row.tr-suite-row{color:#e7edf5!important}
+[data-theme=dark] nav.taalroute-suite-links .tr-suite-row>:is(span,.tr-suite-label){border-left-color:#334155!important}
+[data-theme=dark] nav.taalroute-suite-links .tr-suite-row:is(:hover,:focus-visible){background:#29394d!important;outline-color:#c5dcef}
+[data-theme=dark] nav.taalroute-suite-links :is(.taalroute-beta,.suite-beta){color:color-mix(in srgb,var(--tr-triangle) 55%,white)!important;background:#192633!important}
+nav.taalroute-suite-links .tr-klink-wordmark{display:inline-block!important;flex:none;width:50px;height:17px;padding:0!important;border:0!important;font-size:0!important;line-height:0!important;background:url('./klink.svg?v=menu-review-20261127') no-repeat left center!important;background-size:contain!important;color:transparent!important}
+[data-theme=dark] nav.taalroute-suite-links .tr-klink-wordmark{background-image:url('./klink-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="studio"]{--tr-triangle:#087ef1}
+nav.taalroute-suite-links [data-app-id="studio"]>img:first-of-type{content:url('./app-logos/studio.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="studio"]>img:first-of-type{content:url('./app-logos/studio-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="muziek"]{--tr-triangle:#7545e8}
+nav.taalroute-suite-links [data-app-id="muziek"]>img:first-of-type{content:url('./app-logos/muziek.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="muziek"]>img:first-of-type{content:url('./app-logos/muziek-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="actief"]{--tr-triangle:#0090f2}
+nav.taalroute-suite-links [data-app-id="actief"]>img:first-of-type{content:url('./app-logos/actief.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="actief"]>img:first-of-type{content:url('./app-logos/actief-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="digibord"]{--tr-triangle:#0090f2}
+nav.taalroute-suite-links [data-app-id="digibord"]>img:first-of-type{content:url('./app-logos/digibord.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="digibord"]>img:first-of-type{content:url('./app-logos/digibord-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="spreektijd"]{--tr-triangle:#c76349}
+nav.taalroute-suite-links [data-app-id="spreektijd"]>img:first-of-type{content:url('./app-logos/spreektijd.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="spreektijd"]>img:first-of-type{content:url('./app-logos/spreektijd-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="klankstudio"]{--tr-triangle:#285f47}
+nav.taalroute-suite-links [data-app-id="klankstudio"]>img:first-of-type{content:url('./app-logos/klankstudio.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="klankstudio"]>img:first-of-type{content:url('./app-logos/klankstudio-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="missies"]{--tr-triangle:#59402d}
+nav.taalroute-suite-links [data-app-id="missies"]>img:first-of-type{content:url('./app-logos/missies.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="missies"]>img:first-of-type{content:url('./app-logos/missies-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="oppad"]{--tr-triangle:#096cdb}
+nav.taalroute-suite-links [data-app-id="oppad"]>img:first-of-type{content:url('./app-logos/oppad.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="oppad"]>img:first-of-type{content:url('./app-logos/oppad-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="theaterlezen"]{--tr-triangle:#019efc}
+nav.taalroute-suite-links [data-app-id="theaterlezen"]>img:first-of-type{content:url('./app-logos/theaterlezen.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="theaterlezen"]>img:first-of-type{content:url('./app-logos/theaterlezen-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="zinnen"]{--tr-triangle:#91472f}
+nav.taalroute-suite-links [data-app-id="zinnen"]>img:first-of-type{content:url('./app-logos/zinnen.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="zinnen"]>img:first-of-type{content:url('./app-logos/zinnen-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="klink"]{--tr-triangle:#482c46}
+nav.taalroute-suite-links [data-app-id="klink"]>img:first-of-type{content:url('./app-logos/klink.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="klink"]>img:first-of-type{content:url('./app-logos/klink-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="boekenkast"]{--tr-triangle:#8a3045}
+nav.taalroute-suite-links [data-app-id="boekenkast"]>img:first-of-type{content:url('./app-logos/boekenkast.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="boekenkast"]>img:first-of-type{content:url('./app-logos/boekenkast-dark.svg?v=menu-review-20261127')!important}
+nav.taalroute-suite-links [data-app-id="luisteren"]{--tr-triangle:#ffe478}
+nav.taalroute-suite-links [data-app-id="luisteren"]>img:first-of-type{content:url('./app-logos/luisteren.svg?v=menu-review-20261127')!important}
+[data-theme=dark] nav.taalroute-suite-links [data-app-id="luisteren"]>img:first-of-type{content:url('./app-logos/luisteren-dark.svg?v=menu-review-20261127')!important}
+
+/* Nico, 28 November 2026: center BETA text inside every badge. */
+:is(.taalroute-beta,.suite-beta,.start-beta,.tr-beta){display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:none!important;min-width:32px!important;height:16px!important;padding:0 4px!important;font:500 8px/1 Arial,sans-serif!important;letter-spacing:0!important;text-align:center!important;text-indent:0!important;white-space:nowrap!important;vertical-align:middle!important}

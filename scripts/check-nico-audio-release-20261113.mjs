@@ -1,3 +1,4 @@
+import {verifyMenuReviewRelease,readBeforeMenuReview,menuBaseline} from './check-menu-review-release-20261127.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -16,6 +17,8 @@ export const nicoSourceFiles = [
 ];
 
 export function verifyNicoAudioRelease(read = readFileSync) {
+  const menu=verifyMenuReviewRelease(read), currentRead=read;
+  read=path=>readBeforeMenuReview(path,menu,currentRead);
   const json = path => JSON.parse(read(path));
   const release = json(nicoFolder + 'approval.json');
   assert.equal(release.approvedBy, 'Nico');
@@ -60,13 +63,13 @@ export function verifyNicoAudioRelease(read = readFileSync) {
   assert.deepEqual(sorted(Object.keys(mapping.sounds)), sorted(Object.keys(reference.sounds)));
   assert.equal(new Set(audioFiles).size, 98);
   const expectedFiles = sorted([...nicoSourceFiles, ...audioFiles]);
-  const changed = sorted(new Set([...lines(git('diff', '--name-only', nicoBaseline)), ...lines(git('ls-files', '--others', '--exclude-standard'))].filter(path => !path.startsWith(nicoFolder) && path !== 'PUBLICATIE-ACTUEEL.md')));
+  const changed = sorted(new Set([...lines(git('diff', '--name-only', nicoBaseline, menuBaseline))].filter(path => !path.startsWith(nicoFolder) && path !== 'PUBLICATIE-ACTUEEL.md')));
   assert.deepEqual(changed, expectedFiles, 'Only the scoped recording integration may change');
   assert.deepEqual(sorted(Object.keys(release.files)), expectedFiles);
   for (const [path, hash] of Object.entries(release.files)) assert.equal(sha(read(path)), hash, path);
-  return release;
+  return {...release,menu};
 }
 
 export function readBeforeNicoAudio(path, release, read = readFileSync) {
-  return Object.hasOwn(release.files, path) ? git('show', nicoBaseline + ':' + path) : read(path);
+  return Object.hasOwn(release.files, path) ? git('show', nicoBaseline + ':' + path) : release?.menu ? readBeforeMenuReview(path,release.menu,read) : read(path);
 }

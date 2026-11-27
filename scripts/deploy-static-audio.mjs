@@ -1,3 +1,4 @@
+import {verifyMenuReviewRelease} from './check-menu-review-release-20261127.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import {homedir} from 'node:os';
@@ -52,7 +53,7 @@ async function deploy() {
   assert.equal(process.env.npm_lifecycle_event, 'deploy', 'Use npm run deploy, including its publication gate and build');
   const git = (...args) => execFileSync('git', args, {encoding: 'utf8'}).trim();
   assert.equal(git('branch', '--show-current'), 'main'); assert.equal(git('status', '--porcelain'), '');
-  const approval = JSON.parse(readFileSync('docs/nico-audio-20261113/approval.json'));
+  const approval = {...JSON.parse(readFileSync('docs/nico-audio-20261113/approval.json')), ...verifyMenuReviewRelease()};
   const head = git('rev-parse', 'HEAD');
   assert.equal(git('ls-remote', 'origin', 'refs/heads/main').split(/\s/)[0], head, 'Canonical remote must match checked source');
   assert.equal(approval.audioWorkerPreviouslyExists, true);
