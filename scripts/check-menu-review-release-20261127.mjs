@@ -12,10 +12,11 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  assert.equal(release.approvedBy, 'Nico');
  assert.equal(release.publicationApproved, true);
  assert.equal(release.scope, 'Main app menu and directly affected logo presentation only');
- assert.equal(release.liveSourceCommit, 'cebfc8fb0c81490b6846773f40c664f8cf3a34d6');
- assert.equal(release.liveWorkerVersion, '79d84847-92d5-4c7a-bd2d-3d5f2800d0a3');
- assert.equal(release.liveAudioWorkerVersion, '0327ace7-288c-43c1-b297-bccf5a8d322f');
- git('merge-base','--is-ancestor',release.liveSourceCommit,menuBaseline);
+ assert.equal(release.liveSourceCommit, 'd8ff6b9377108d87b4ec94c0c19965d9d5ffdfcb');
+ assert.equal(release.liveWorkerVersion, '97c1f7df-e53c-46bf-be68-ee14673bc614');
+ assert.equal(release.liveAudioWorkerVersion, 'cb40216b-0f4e-42c4-9f6f-07e8c4918623');
+ git('merge-base','--is-ancestor',menuBaseline,release.liveSourceCommit);
+ git('merge-base','--is-ancestor',release.liveSourceCommit,'HEAD');
  git('merge-base','--is-ancestor',menuBaseline,'HEAD');
  const changed = [...new Set([...lines(git('diff','--name-only',menuBaseline)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(folder)).sort();
  assert.deepEqual(changed,Object.keys(release.files).sort(),'Only approved menu repair files may change');

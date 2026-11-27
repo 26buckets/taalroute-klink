@@ -11,8 +11,8 @@
     "public/taalroute-menu/app-logos/actief.svg": "279d6dfb9d99ac198458f9402dfce1eb7e93390c9be77847106c1e1a96001f7c",
     "public/taalroute-menu/app-logos/boekenkast-dark.svg": "06c0730372205aeb92f4e6926481dc7d090d0eaab164bee29d068dd5add4cc52",
     "public/taalroute-menu/app-logos/boekenkast.svg": "11c5caed5354562783bb18a27fc991440eda95e8750f0e66c821a3fe3f5227f1",
-    "public/taalroute-menu/app-logos/digibord-dark.svg": "82e0ee4559b0f8ea9a5b20321bd5d0a8bede13f2270c7febbc3af1f3d8262fcb",
-    "public/taalroute-menu/app-logos/digibord.svg": "279d6dfb9d99ac198458f9402dfce1eb7e93390c9be77847106c1e1a96001f7c",
+    "public/taalroute-menu/app-logos/digibord-dark.svg": "281aeda358cff2047af7c4937980609debbedcbc0727f7e7ad954c1429f2741b",
+    "public/taalroute-menu/app-logos/digibord.svg": "62cdbc1fb1e1f2da3b11ee526b1688e801e042e5fe583eb3b3932c0ab2bef7c9",
     "public/taalroute-menu/app-logos/klankstudio-dark.svg": "cf35b95de1e72644ea29202f0eda2ac85bf5cf6196a58209b9bde248a24b81fa",
     "public/taalroute-menu/app-logos/klankstudio.svg": "884722a5b394f5fac1c5adc8ae51ba02bc85b8c21c7da89da50ee5a868e479ac",
     "public/taalroute-menu/app-logos/klink-dark.svg": "b708862a95d3eed66024fa8477c41c84cbbff172e02c4afccd65795a5854b4b7",
@@ -40,15 +40,16 @@
     "public/taalroute-menu/boekenkast.svg": "11c5caed5354562783bb18a27fc991440eda95e8750f0e66c821a3fe3f5227f1",
     "public/taalroute-menu/luisteren.svg": "13b643643e73c08605d9ddbfbaf376431691cc04d5db6b6b22c057f868694c73",
     "public/taalroute-menu/menu-controls.css": "67faf729f4f0b843fd62afc8d9dd0f0ab196c2a74d8cc38c85c4a57584568359",
-    "scripts/check-menu-review-release-20261127.mjs": "eb641d232f35ee449ead2d362aebfa628685cf680e8204eb55489841f7c1234f",
+    "scripts/check-menu-review-release-20261127.mjs": "885cf0c0af413dc14dc3e2800af4b68e6c4d58116d4a26128630db52ba731202",
     "scripts/check-nico-audio-release-20261113.mjs": "76e626b5a4481928f4dbb7c1137f6fb03655561232cc7fc2e144ed17837e22e8",
     "scripts/deploy-static-audio.mjs": "709df83ba05029d15a7354a58400bcce44b5e4b3fc8d6477dd6df9990cfeb265",
-    "scripts/test-menu-review-release-20261127.mjs": "483387762bf789fb1689b534f9db947af82cf28fa5357e90bf3a75dc1a9dbcde"
+    "scripts/test-menu-review-release-20261127.mjs": "9a288d0d0479b4abc8e5214380767d06c6cc9fa7f3cb8ea928b228c199e9c413"
   },
   "status": "prepared; local and live checks recorded separately",
   "publicationApproved": true,
-  "liveSourceCommit": "cebfc8fb0c81490b6846773f40c664f8cf3a34d6",
-  "liveWorkerVersion": "79d84847-92d5-4c7a-bd2d-3d5f2800d0a3",
-  "liveAudioWorkerVersion": "0327ace7-288c-43c1-b297-bccf5a8d322f",
-  "additionalRequest": "Nico, 28 november: BETA-tekst precies midden in het label op alle websites."
+  "liveSourceCommit": "d8ff6b9377108d87b4ec94c0c19965d9d5ffdfcb",
+  "liveWorkerVersion": "97c1f7df-e53c-46bf-be68-ee14673bc614",
+  "liveAudioWorkerVersion": "cb40216b-0f4e-42c4-9f6f-07e8c4918623",
+  "additionalRequest": "Nico, 28 november: BETA-tekst precies midden in het label op alle websites.",
+  "productionLogoRepair": "Give the two otherwise byte-identical DigiBord SVGs their own accessible title, avoiding duplicate emitted asset names in the production CSS bundler. Vector shapes/colors unchanged."
 }

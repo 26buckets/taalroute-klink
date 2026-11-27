@@ -1,7 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync, existsSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {verifyMenuReviewRelease} from './check-menu-review-release-20261127.mjs';
 test('approved menu repair keeps exact source scope',()=>assert(verifyMenuReviewRelease().publicationApproved));
 test('unreviewed menu bytes are rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='components/product/taalroute-header.tsx'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
 test('publication without approval is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/menu-review-20261127/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationApproved:false}):readFileSync(p))));
+
+test('production CSS points to emitted logo assets',()=>{
+ const root=resolve('dist/client');let references=0;
+ for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.css'))) {
+  const css=readFileSync(resolve(root,file),'utf8');
+  for(const match of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+   const url=match[1];if(!url.includes('/media/'))continue;
+   const path=url.startsWith('/')?resolve(root,'.'+url.split('?')[0]):new URL(url,'file://'+resolve(root,file)).pathname;
+   assert(existsSync(path),'Missing compiled asset: '+url);references++;
+  }
+ }
+ assert(references>0,'Built production CSS must be checked');
+});
