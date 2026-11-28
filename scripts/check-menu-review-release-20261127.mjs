@@ -21,7 +21,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  const changed = [...new Set([...lines(git('diff','--name-only',menuBaseline)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(folder)).sort();
  assert.deepEqual(changed,Object.keys(release.files).sort(),'Only approved menu repair files may change');
  for(const [path,hash] of Object.entries(release.files)) {
-  assert(/^(app\/layout\.tsx|components\/product\/taalroute-header\.tsx|public\/taalroute-menu\/|scripts\/(check-menu-review-release-20261127|check-nico-audio-release-20261113|deploy-static-audio|test-menu-review-release-20261127)\.mjs)/.test(path),path);
+  assert(/^(PUBLICATIE-ACTUEEL\.md|app\/layout\.tsx|components\/product\/taalroute-header\.tsx|public\/taalroute-menu\/|scripts\/(check-menu-review-release-20261127|check-nico-audio-release-20261113|deploy-static-audio|test-menu-review-release-20261127)\.mjs)/.test(path),path);
   assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
  }
  const checks=JSON.parse(read(folder+'local-checks.json'));

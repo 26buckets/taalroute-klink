@@ -1,3 +1,9 @@
+## Actuele publicatie: appmenu en BETA-uitlijning, 28 november 2026
+
+Livebron `ce78221e97ce62a4e9d26ab24a5b35745e987906`, appversie `b2c29cff-7fbd-40cd-9e55-e9a3691f2b54`, audioversie `959ea980-7e83-4c60-92a7-53b3170d44bb`. Via schone canonieke main en de normale `npm run deploy`. Alle 8.743 appbestanden en 13.831 audiobestanden exact teruggelezen. Zes live menucontroles op 320, 390 en 1440 pixels, in licht en donker, geslaagd.
+
+Boekenkast en Luisteren opgenomen, officiële woordmerken en gecentreerde BETA-labels hersteld. Een aanvullende productiecontrole voorkomt ontbrekende logo-verwijzingen door gelijknamige bouwuitvoer. Inhoud, opnames, opslag, headerindeling en overige vormgeving blijven behouden. De oorspronkelijke uiterlijkreferenties blijven intact. Bewijs en brongebonden toestemming: `docs/menu-review-20261127/`. Deze bewijsopvolger wijzigt de app niet en vraagt geen nieuwe publicatie.
+
 ## Actuele publicatie: nieuwe losse klanken van Nico, 14 november 2026
 
 Livebron `cebfc8fb0c81490b6846773f40c664f8cf3a34d6`, appversie `79d84847-92d5-4c7a-bd2d-3d5f2800d0a3`, audioversie `0327ace7-288c-43c1-b297-bccf5a8d322f`. Gepubliceerd via schone canonieke main en de normale `npm run deploy`.

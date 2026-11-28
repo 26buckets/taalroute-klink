@@ -19,3 +19,5 @@ test('production CSS points to emitted logo assets',()=>{
  }
  assert(references>0,'Built production CSS must be checked');
 });
+
+test('unverified publication receipt changes are rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='PUBLICATIE-ACTUEEL.md'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
