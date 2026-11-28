@@ -1,3 +1,7 @@
+## Actuele publicatie: BETA-tekst 1 pixel lager, 28 november 2026
+
+Livebron `7c8c8929a5e602fd2915c873cf9a8d457547b888`, appversie `3b07222d-8aa2-4d81-a925-e41656c33138`, audioversie `c4451ea7-b120-47ae-ace5-1f311613f085`. Uitsluitend de BETA-letters staan optisch 1 pixel lager. Labelvorm, headerindeling, inhoud, opnames, opslag en functies zijn behouden. Normale `npm run deploy` afgerond; alle 8.743 appbestanden en 13.831 audiobestanden exact teruggelezen. Zes online menucontroles (320/390/1440, licht/donker) en zichtbare-lettermetingen geslaagd. De bestaande uiterlijkvastzetting blijft gelden. Brongebonden opdracht en bewijs: `docs/beta-optical-20261128/`. Deze bewijsopvolger wijzigt geen runtime en vraagt geen herpublicatie.
+
 ## Actuele publicatie: appmenu en BETA-uitlijning, 28 november 2026
 
 Livebron `ce78221e97ce62a4e9d26ab24a5b35745e987906`, appversie `b2c29cff-7fbd-40cd-9e55-e9a3691f2b54`, audioversie `959ea980-7e83-4c60-92a7-53b3170d44bb`. Via schone canonieke main en de normale `npm run deploy`. Alle 8.743 appbestanden en 13.831 audiobestanden exact teruggelezen. Zes live menucontroles op 320, 390 en 1440 pixels, in licht en donker, geslaagd.
