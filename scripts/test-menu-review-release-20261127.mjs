@@ -21,3 +21,6 @@ test('production CSS points to emitted logo assets',()=>{
 });
 
 test('unverified publication receipt changes are rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='PUBLICATIE-ACTUEEL.md'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
+
+test('BETA correction without explicit approval is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/beta-optical-20261128/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationApproved:false}):readFileSync(p))));
+test('unreviewed BETA stylesheet bytes are rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));

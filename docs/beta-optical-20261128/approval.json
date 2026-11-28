@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-28",
+  "approvedBy": "Nico",
+  "request": "Ja, pas die correctie overal toe, ook bij Actief en Spreektijd. Alleen de BETA-tekst 1 pixel lager, verder niets veranderen. Controleer licht en donker op mobiel en desktop, zet het online en zet het daarna weer vast.",
+  "source": "a3f7d01802df71adcd6f9382f7a44f6cf3729943",
+  "scope": "Only existing BETA text moves down 1 CSS pixel; badge position, size, colors, header layout and all app functions unchanged.",
+  "before": {
+    "public/taalroute-menu/menu-controls.css": "67faf729f4f0b843fd62afc8d9dd0f0ab196c2a74d8cc38c85c4a57584568359"
+  },
+  "files": {
+    "public/taalroute-menu/menu-controls.css": "1381a328f022b4d7ae151f0653dc52c469264fd31c1646a46e61aee4da00e7d2"
+  },
+  "publicationApproved": true,
+  "restoreFreezeAfterPublication": true,
+  "status": "prepared; verification and publication recorded separately",
+  "liveSourceCommit": "ce78221e97ce62a4e9d26ab24a5b35745e987906",
+  "liveWorkerVersion": "b2c29cff-7fbd-40cd-9e55-e9a3691f2b54",
+  "liveAudioWorkerVersion": "959ea980-7e83-4c60-92a7-53b3170d44bb",
+  "metadataFiles": {
+    "scripts/check-menu-review-release-20261127.mjs": "4f1db0f926688df24b8c6a15cc507a1dc7498880a931e1cbf0fb88acaa691dba",
+    "scripts/test-menu-review-release-20261127.mjs": "d779d20ebf6dbd599bd741cdf1b66610e1d05ac242cbf6cc5de0a01c5f6a4fe1"
+  }
+}
