@@ -142,3 +142,15 @@ nav.taalroute-suite-links [data-app-id="luisteren"]>img:first-of-type{content:ur
 
 /* Nico, 28 November 2026: center BETA text inside every badge. */
 :is(.taalroute-beta,.suite-beta,.start-beta,.tr-beta){display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:none!important;min-width:32px!important;height:16px!important;padding:2px 4px 0!important;font:500 8px/1 Arial,sans-serif!important;letter-spacing:0!important;text-align:center!important;text-indent:0!important;white-space:nowrap!important;vertical-align:middle!important}
+
+/* Only the two approved teacher shortcuts inside the existing menu. */
+.tr-teacher-shortcuts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0 0 12px!important;padding:0!important;order:-10}
+.tr-teacher-shortcuts>.tr-teacher-shortcut{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:88px!important;padding:10px 4px!important;margin:0!important;border:1px solid var(--tr-menu-line,#e2e8ef)!important;border-radius:8px!important;background:var(--tr-menu-soft,#f3f6fa)!important;color:var(--tr-menu-text,#233c58)!important;font:400 12px/1.4 var(--tr-font,Inter,system-ui,sans-serif)!important;text-align:center!important;text-decoration:none!important;box-shadow:none!important;cursor:pointer}
+.tr-teacher-shortcuts>.tr-teacher-shortcut:hover{background:var(--tr-menu-hover,#edf2f7)!important}
+.tr-teacher-shortcuts>.tr-teacher-shortcut:focus-visible{outline:2px solid currentColor!important;outline-offset:2px!important}
+.tr-teacher-shortcuts>.tr-teacher-shortcut>svg{display:block!important;width:23px!important;height:23px!important;flex:none!important;margin:0!important;color:inherit!important}
+.tr-teacher-shortcuts>.tr-teacher-shortcut>span{display:block!important;font:inherit!important;color:inherit!important;white-space:normal!important;overflow-wrap:normal!important}
+.tr-teacher-shortcuts>.tr-teacher-shortcut::before,.tr-teacher-shortcuts>.tr-teacher-shortcut::after{content:none!important}
+.tr-settings-panel:has(>.tr-teacher-shortcuts[role="group"]) [data-teacher-menu-original],.tr-settings-panel:has(>.tr-teacher-shortcuts[role="group"]) [data-teacher-menu-duplicate],.tr-settings-panel:has(>.tr-teacher-shortcuts[role="group"])>.desktop-help{display:none!important}
+.tr-teacher-shortcuts:has(>:only-child){grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:360px){.tr-teacher-shortcuts{gap:6px!important}.tr-teacher-shortcuts>.tr-teacher-shortcut{font-size:11px!important}}

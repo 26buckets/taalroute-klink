@@ -1,3 +1,63 @@
+/* Approved teacher menu, 28 November 2026. Keep the original manual action alive. */
+(() => {
+  if (window.TaalrouteTeacherMenu) return;
+  const destinations = {
+    studio: 'https://studio.taalroute.nl/#/apps',
+    muziek: 'https://studio.taalroute.nl/#/apps/muziek/materialen',
+    actief: 'https://studio.taalroute.nl/#/apps/actief/materialen',
+    digibord: 'https://studio.taalroute.nl/#/apps/digibord/materialen',
+    spreektijd: 'https://spreektijd.taalroute.nl/docent/',
+    klankstudio: 'https://studio.taalroute.nl/#/apps/klankstudio/materialen',
+    missies: 'https://missies.taalroute.nl/#docent',
+    oppad: 'https://oppad.taalroute.nl/docent/',
+    theaterlezen: 'https://studio.taalroute.nl/#/apps/theaterlezen/materialen',
+    zinnen: 'https://zinnen.taalroute.nl/docent/',
+    klink: 'https://klink.taalroute.nl/#teacher/plus',
+    scenario: 'https://studio.taalroute.nl/#/apps/scenario/materialen',
+    lexicon: 'https://studio.taalroute.nl/#/apps/lexicon/materialen'
+  };
+  const paths = {
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    teacher: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>'
+  };
+  const icon = key => '<svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg>';
+  function mount(panel, manual, appId, teacherHref = destinations[appId]) {
+    if (!panel || !manual || panel.querySelector('.tr-teacher-shortcuts')) return;
+    const group = document.createElement('div');
+    group.className = 'tr-teacher-shortcuts';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Voor docenten');
+    const guide = document.createElement('button');
+    guide.type = 'button';
+    guide.className = 'tr-teacher-shortcut';
+    guide.style.setProperty('border-radius', '8px', 'important');
+    guide.innerHTML = icon('book')+'<span>Docentenhandleiding</span>';
+    // Forward to the real action: dialogs, client routes and context links keep their handlers.
+    guide.addEventListener('click', () => manual.click());
+    manual.dataset.teacherMenuOriginal = '';
+    group.append(guide);
+    if (teacherHref) {
+      const teacher = document.createElement('a');
+      teacher.className = 'tr-teacher-shortcut';
+      teacher.style.setProperty('border-radius', '8px', 'important');
+      teacher.href = teacherHref;
+      teacher.innerHTML = icon('teacher')+'<span>Docentgedeelte</span>';
+      if (new URL(teacher.href).origin !== location.origin) {
+        teacher.target = '_blank';
+        teacher.rel = 'noopener noreferrer';
+      }
+      group.append(teacher);
+      for (const link of panel.querySelectorAll('a')) {
+        if (link !== manual && link.href === teacher.href && /^(voor docenten|docentgedeelte|klink\+docent)$/i.test(link.textContent.trim())) link.dataset.teacherMenuDuplicate = '';
+      }
+    }
+    panel.prepend(group);
+    // Finish after the initial header layout; later layouts explicitly keep this group first.
+    queueMicrotask(() => { if (group.parentElement === panel && panel.firstElementChild !== group) panel.prepend(group); });
+  }
+  window.TaalrouteTeacherMenu = {mount};
+})();
+
 /* App sharing only: never derive a public link from a lesson, query or session URL. */
 (() => {
   const script = document.currentScript;
@@ -131,6 +191,7 @@
     'arrow-up-right': '<path d="M7 7h10v10M7 17 17 7"/>'
   };
   const icon = name => `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || ''}</svg>`;
+  const teacherMenuApp = document.currentScript?.dataset.shareApp || location.hostname.split('.')[0];
   const labels = {light: 'Licht', dark: 'Donker', system: 'Volg apparaat'};
   function mount(panel, manual) {
     if (!panel || panel.classList.contains('tr-settings-panel')) return;
@@ -141,6 +202,7 @@
       manual.innerHTML = icon('notebook-text') + '<span>Docentenhandleiding</span>' + (manual.target === '_blank' ? icon('arrow-up-right') : '');
       panel.prepend(manual);
     }
+    window.TaalrouteTeacherMenu.mount(panel, manual, teacherMenuApp);
     if (!window.TaalrouteAppearance) return;
     const appearance = document.createElement('div');
     appearance.className = 'tr-menu-appearance';

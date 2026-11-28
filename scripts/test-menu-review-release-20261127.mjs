@@ -24,3 +24,6 @@ test('unverified publication receipt changes are rejected',()=>assert.throws(()=
 
 test('BETA correction without explicit approval is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/beta-optical-20261128/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationApproved:false}):readFileSync(p))));
 test('unreviewed BETA stylesheet bytes are rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
+
+test('teacher menu requires explicit publication approval',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/docentmenu-20261128/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
+test('unreviewed teacher menu script is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.js'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
