@@ -154,3 +154,23 @@ nav.taalroute-suite-links [data-app-id="luisteren"]>img:first-of-type{content:ur
 .tr-settings-panel:has(>.tr-teacher-shortcuts[role="group"]) [data-teacher-menu-original],.tr-settings-panel:has(>.tr-teacher-shortcuts[role="group"]) [data-teacher-menu-duplicate],.tr-settings-panel:has(>.tr-teacher-shortcuts[role="group"])>.desktop-help{display:none!important}
 .tr-teacher-shortcuts:has(>:only-child){grid-template-columns:minmax(0,1fr)!important}
 @media(max-width:360px){.tr-teacher-shortcuts{gap:6px!important}.tr-teacher-shortcuts>.tr-teacher-shortcut{font-size:11px!important}}
+
+/* Uniform hamburger interior — 30 November 2026. No header selectors. */
+html body .tr-settings-panel.tr-settings-panel {
+ --tr-menu-surface:#fff;--tr-menu-text:#233c58;--tr-menu-muted:#586b7e;--tr-menu-line:#e2e8ef;--tr-menu-soft:#f3f6fa;--tr-menu-hover:#edf2f7;--tr-menu-active:#24435f;--tr-menu-on-active:#fff;
+ box-sizing:border-box!important;position:fixed!important;z-index:1000!important;inset:64px 8px auto auto!important;width:340px!important;min-width:0!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 80px)!important;overflow:auto!important;margin:0!important;padding:12px!important;border:1px solid var(--tr-menu-line)!important;border-radius:0!important;background:var(--tr-menu-surface)!important;color:var(--tr-menu-text)!important;font:400 14px/1.45 Inter,system-ui,sans-serif!important;text-align:left!important;
+}
+html[data-theme=dark] body .tr-settings-panel.tr-settings-panel{--tr-menu-surface:#172232;--tr-menu-text:#e7edf5;--tr-menu-muted:#b1bfd0;--tr-menu-line:#334155;--tr-menu-soft:#202e40;--tr-menu-hover:#29394d;--tr-menu-active:#c5dcef;--tr-menu-on-active:#14283c;color-scheme:dark}
+.tr-settings-panel.tr-settings-panel>.tr-menu-appearance{padding:0 0 12px!important;margin:0 0 8px!important;border:0!important;border-bottom:1px solid var(--tr-menu-line)!important}
+.tr-settings-panel.tr-settings-panel .tr-menu-label{display:none!important}
+.tr-settings-panel.tr-settings-panel .tr-menu-modes{display:flex!important;gap:4px!important;margin:0!important;padding:4px!important;border:1px solid var(--tr-menu-line)!important;border-radius:0!important;background:var(--tr-menu-soft)!important}
+.tr-settings-panel.tr-settings-panel .tr-menu-modes>button{display:flex!important;justify-content:center!important;align-items:center!important;flex:1!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--tr-menu-muted)!important}
+.tr-settings-panel.tr-settings-panel .tr-menu-modes>button[aria-pressed=true]{background:var(--tr-menu-active)!important;color:var(--tr-menu-on-active)!important}
+.tr-settings-panel.tr-settings-panel :is(a,button,summary,input,select){font-family:Inter,system-ui,sans-serif!important}
+.tr-settings-panel.tr-settings-panel>:is(a,button):not([hidden]):not([data-teacher-menu-original]):not([data-teacher-menu-duplicate]):not(.desktop-help),.tr-settings-panel.tr-settings-panel :is(nav,details)>:is(a,button,summary):not([hidden]):not([data-teacher-menu-original]):not([data-teacher-menu-duplicate]):not(.desktop-help){box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-height:46px!important;width:100%!important;padding:9px 10px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--tr-menu-text)!important;font-size:14px!important;font-weight:400!important;line-height:1.45!important;text-align:left!important;text-decoration:none!important;box-shadow:none!important}
+.tr-settings-panel.tr-settings-panel :is(a,button,summary):hover{background:var(--tr-menu-hover)!important}
+.tr-settings-panel.tr-settings-panel :is(a,button,summary,input,select):focus-visible{outline:2px solid currentColor!important;outline-offset:2px!important}
+.tr-settings-panel.tr-settings-panel>details{padding:0!important;margin:0!important;border:0!important;background:transparent!important}
+.tr-settings-panel.tr-settings-panel a:not(.tr-teacher-shortcut):not([data-teacher-menu-original])>svg{display:none!important}
+.tr-settings-panel.tr-settings-panel>.desktop-help{display:none!important}
+.tr-settings-panel.tr-settings-panel [hidden]{display:none!important}

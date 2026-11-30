@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+export const menuBaseline = '5bf8039ee4bc94eca3c3f65b9413d4e591e784d6';
+const folder = 'docs/menu-review-20261127/';
+const git = (...args) => execFileSync('git', args, {maxBuffer:128e6});
+const lines = b => b.toString().trim().split('\n').filter(Boolean);
+const docentFolder='docs/docentmenu-20261128/';
+const docentSource='eb288a28d3848ae48e2f18fa10ee364dc76db0eb';
+function verifyDocentMenu(read) {
+ const r=JSON.parse(read(docentFolder+'approval.json'));
+ assert.equal(r.source,docentSource);assert.equal(r.approvedBy,'Nico');assert.equal(r.publicationAuthorized,true);
+ git('merge-base','--is-ancestor',r.liveSourceCommit,docentSource);
+ git('merge-base','--is-ancestor',docentSource,'HEAD');
+ assert.deepEqual(Object.keys(r.files).sort(),['public/taalroute-menu/menu-controls.css','public/taalroute-menu/menu-controls.js']);
+ const approved={...r.files,...r.metadataFiles};
+ const changed=[...new Set([...lines(git('diff','--name-only',docentSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(docentFolder)).sort();
+ assert.deepEqual(changed,Object.keys(approved).sort(),'Only approved teacher-menu files and release records may change');
+ for(const [path,hash] of Object.entries(approved))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
+ for(const [path,hash] of Object.entries(r.before))assert.equal(createHash('sha256').update(git('show',docentSource+':'+path)).digest('hex'),hash,path);
+ const checks=JSON.parse(read(docentFolder+'local-checks.json'));assert.equal(checks.length,6);assert(checks.every(c=>c.pass===true));
+ return r;
+}
+const betaFolder = 'docs/beta-optical-20261128/';
+function verifyBetaCorrection(read) {
+ const beta=JSON.parse(read(betaFolder+'approval.json'));
+ assert.equal(beta.source,'a3f7d01802df71adcd6f9382f7a44f6cf3729943');
+ assert.equal(beta.approvedBy,'Nico');assert.equal(beta.publicationApproved,true);
+ assert.equal(beta.liveSourceCommit,'ce78221e97ce62a4e9d26ab24a5b35745e987906');
+ assert.equal(beta.liveWorkerVersion,'b2c29cff-7fbd-40cd-9e55-e9a3691f2b54');
+ assert.equal(beta.liveAudioWorkerVersion,'959ea980-7e83-4c60-92a7-53b3170d44bb');
+ git('merge-base','--is-ancestor',beta.liveSourceCommit,beta.source);
+ git('merge-base','--is-ancestor',beta.source,'HEAD');
+ assert.deepEqual(Object.keys(beta.files),['public/taalroute-menu/menu-controls.css']);
+ const approved={...beta.files,...beta.metadataFiles};
+ const changed=[...new Set([...lines(git('diff','--name-only',beta.source,docentSource)),...[]])].filter(p=>!p.startsWith(betaFolder)).sort();
+ assert.deepEqual(changed,Object.keys(approved).sort(),'Only the approved BETA correction and its verification records may change');
+ for(const [path,hash] of Object.entries(approved))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
+ for(const path of Object.keys(beta.files)){
+  const before=git('show',beta.source+':'+path);
+  assert.equal(createHash('sha256').update(before).digest('hex'),beta.before[path]);
+  assert.equal(read(path).toString(),before.toString().replace('height:16px!important;padding:0 4px!important;font:500 8px/1 Arial,sans-serif!important','height:16px!important;padding:2px 4px 0!important;font:500 8px/1 Arial,sans-serif!important'),'Only BETA text moves down 1px');
+ }
+ const checks=JSON.parse(read(betaFolder+'local-checks.json'));assert.equal(checks.length,6);assert(checks.every(c=>c.pass===true));
+ return beta;
+}
+export function verifyMenuReviewRelease(read = readFileSync) {
+ const docent=verifyDocentMenu(read),actualRead=read;
+ read=path=>Object.hasOwn(docent.files,path)||Object.hasOwn(docent.metadataFiles,path)?git('show',docentSource+':'+path):actualRead(path);
+ const beta=verifyBetaCorrection(read),currentRead=read;
+ read=path=>Object.hasOwn(beta.files,path)||Object.hasOwn(beta.metadataFiles,path)?git('show',beta.source+':'+path):currentRead(path);
+ const release = JSON.parse(read(folder+'approval.json'));
+ assert.equal(release.source, menuBaseline);
+ assert.equal(release.approvedBy, 'Nico');
+ assert.equal(release.publicationApproved, true);
+ assert.equal(release.scope, 'Main app menu and directly affected logo presentation only');
+ assert.equal(release.liveSourceCommit, 'd8ff6b9377108d87b4ec94c0c19965d9d5ffdfcb');
+ assert.equal(release.liveWorkerVersion, '97c1f7df-e53c-46bf-be68-ee14673bc614');
+ assert.equal(release.liveAudioWorkerVersion, 'cb40216b-0f4e-42c4-9f6f-07e8c4918623');
+ git('merge-base','--is-ancestor',menuBaseline,release.liveSourceCommit);
+ git('merge-base','--is-ancestor',release.liveSourceCommit,'HEAD');
+ git('merge-base','--is-ancestor',menuBaseline,'HEAD');
+ const changed = [...new Set([...lines(git('diff','--name-only',menuBaseline,docentSource)),...[]])].filter(p=>!p.startsWith(folder)&&!p.startsWith(betaFolder)).sort();
+ assert.deepEqual(changed,Object.keys(release.files).sort(),'Only approved menu repair files may change');
+ for(const [path,hash] of Object.entries(release.files)) {
+  assert(/^(PUBLICATIE-ACTUEEL\.md|app\/layout\.tsx|components\/product\/taalroute-header\.tsx|public\/taalroute-menu\/|scripts\/(check-menu-review-release-20261127|check-nico-audio-release-20261113|deploy-static-audio|test-menu-review-release-20261127)\.mjs)/.test(path),path);
+  assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
+ }
+ const checks=JSON.parse(read(folder+'local-checks.json'));
+ assert.equal(checks.length,6);
+ assert(checks.every(c=>c.pass===true),'All six mobile/desktop light/dark menu checks must pass');
+ return {...release,docentFiles:docent.files,liveSourceCommit:docent.liveSourceCommit,liveWorkerVersion:docent.liveWorkerVersion,liveAudioWorkerVersion:docent.liveAudioWorkerVersion};
+}
+export function readBeforeMenuReview(path, release, read = readFileSync) {
+ return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : read(path);
+}

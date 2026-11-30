@@ -27,3 +27,6 @@ test('unreviewed BETA stylesheet bytes are rejected',()=>assert.throws(()=>verif
 
 test('teacher menu requires explicit publication approval',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/docentmenu-20261128/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
 test('unreviewed teacher menu script is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.js'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
+
+test('hamburger publication requires recorded authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/hamburgermenu-20261130/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
+test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));

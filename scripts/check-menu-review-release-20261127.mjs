@@ -6,6 +6,21 @@ export const menuBaseline = '5bf8039ee4bc94eca3c3f65b9413d4e591e784d6';
 const folder = 'docs/menu-review-20261127/';
 const git = (...args) => execFileSync('git', args, {maxBuffer:128e6});
 const lines = b => b.toString().trim().split('\n').filter(Boolean);
+const hamburgerFolder='docs/hamburgermenu-20261130/';
+const hamburgerSource='51f1727ac0ceb5a4a917ff069c29e29165a5445c';
+function verifyHamburger(read){
+ const r=JSON.parse(read(hamburgerFolder+'approval.json'));
+ assert.equal(r.source,hamburgerSource);assert.equal(r.approvedBy,'Nico');assert.equal(r.publicationAuthorized,true);
+ git('merge-base','--is-ancestor',r.liveSourceCommit,hamburgerSource);git('merge-base','--is-ancestor',hamburgerSource,'HEAD');
+ assert.deepEqual(Object.keys(r.files).sort(),['public/taalroute-menu/menu-controls.css','public/taalroute-menu/menu-controls.js']);
+ const approved={...r.files,...r.metadataFiles};
+ const changed=[...new Set([...lines(git('diff','--name-only',hamburgerSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(hamburgerFolder)).sort();
+ assert.deepEqual(changed,Object.keys(approved).sort(),'Only reviewed hamburger interior and release records');
+ for(const [path,hash] of Object.entries(approved))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
+ for(const [path,hash] of Object.entries(r.before))assert.equal(createHash('sha256').update(git('show',hamburgerSource+':'+path)).digest('hex'),hash,path);
+ const checks=JSON.parse(read(hamburgerFolder+'local-checks.json'));assert.equal(checks.length,6);assert(checks.every(c=>c.pass===true));
+ return r;
+}
 const docentFolder='docs/docentmenu-20261128/';
 const docentSource='eb288a28d3848ae48e2f18fa10ee364dc76db0eb';
 function verifyDocentMenu(read) {
@@ -15,7 +30,7 @@ function verifyDocentMenu(read) {
  git('merge-base','--is-ancestor',docentSource,'HEAD');
  assert.deepEqual(Object.keys(r.files).sort(),['public/taalroute-menu/menu-controls.css','public/taalroute-menu/menu-controls.js']);
  const approved={...r.files,...r.metadataFiles};
- const changed=[...new Set([...lines(git('diff','--name-only',docentSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(docentFolder)).sort();
+ const changed=[...new Set([...lines(git('diff','--name-only',docentSource,hamburgerSource)),...[]])].filter(p=>!p.startsWith(docentFolder)).sort();
  assert.deepEqual(changed,Object.keys(approved).sort(),'Only approved teacher-menu files and release records may change');
  for(const [path,hash] of Object.entries(approved))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
  for(const [path,hash] of Object.entries(r.before))assert.equal(createHash('sha256').update(git('show',docentSource+':'+path)).digest('hex'),hash,path);
@@ -46,6 +61,8 @@ function verifyBetaCorrection(read) {
  return beta;
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
+ const hamburger=verifyHamburger(read),latestRead=read;
+ read=path=>Object.hasOwn(hamburger.files,path)||Object.hasOwn(hamburger.metadataFiles,path)?git('show',hamburgerSource+':'+path):latestRead(path);
  const docent=verifyDocentMenu(read),actualRead=read;
  read=path=>Object.hasOwn(docent.files,path)||Object.hasOwn(docent.metadataFiles,path)?git('show',docentSource+':'+path):actualRead(path);
  const beta=verifyBetaCorrection(read),currentRead=read;
@@ -70,7 +87,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  const checks=JSON.parse(read(folder+'local-checks.json'));
  assert.equal(checks.length,6);
  assert(checks.every(c=>c.pass===true),'All six mobile/desktop light/dark menu checks must pass');
- return {...release,docentFiles:docent.files,liveSourceCommit:docent.liveSourceCommit,liveWorkerVersion:docent.liveWorkerVersion,liveAudioWorkerVersion:docent.liveAudioWorkerVersion};
+ return {...release,docentFiles:docent.files,liveSourceCommit:hamburger.liveSourceCommit,liveWorkerVersion:hamburger.liveWorkerVersion,liveAudioWorkerVersion:hamburger.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : read(path);
