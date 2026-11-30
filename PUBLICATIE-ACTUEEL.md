@@ -1,3 +1,7 @@
+# Gelijk hamburgermenu — 30 november 2026
+
+Gepubliceerde bron `610349e811ab3edc6e23daa704620a679df3e7c2`, appversie `858b4c88-120f-447d-834c-24febaeb26a5`. Alle 13.831 audiobestanden en 8.743 appbestanden zijn exact teruggelezen. Zes live-menuweergaven op 320/390/1440 pixels in licht/donker slagen. Alleen de goedgekeurde binnenkant van het hamburgermenu is gewijzigd; vaste vormgeving, inhoud, opslag en overige functies blijven behouden. Zie `docs/hamburgermenu-20261130/live.json` voor bewijs en de vastgelegde tussenpublicatie.
+
 ## Actuele publicatie: BETA-tekst 1 pixel lager, 28 november 2026
 
 Livebron `7c8c8929a5e602fd2915c873cf9a8d457547b888`, appversie `3b07222d-8aa2-4d81-a925-e41656c33138`, audioversie `c4451ea7-b120-47ae-ace5-1f311613f085`. Uitsluitend de BETA-letters staan optisch 1 pixel lager. Labelvorm, headerindeling, inhoud, opnames, opslag en functies zijn behouden. Normale `npm run deploy` afgerond; alle 8.743 appbestanden en 13.831 audiobestanden exact teruggelezen. Zes online menucontroles (320/390/1440, licht/donker) en zichtbare-lettermetingen geslaagd. De bestaande uiterlijkvastzetting blijft gelden. Brongebonden opdracht en bewijs: `docs/beta-optical-20261128/`. Deze bewijsopvolger wijzigt geen runtime en vraagt geen herpublicatie.
