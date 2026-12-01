@@ -64,6 +64,9 @@ const performanceSource='2dad0d2bd5254a0653031f73b122de151986e8ab';
 const performanceFolder='docs/menu-performance-20261201/';
 function verifyPerformance(read){
  const r=JSON.parse(read(performanceFolder+'review.json'));
+ assert.equal(r.approvedBy,'Nico');assert.equal(r.publicationAuthorized,true);
+ const live=JSON.parse(read(hamburgerFolder+'live.json'));assert.equal(r.liveSourceCommit,live.sourceCommit);assert.equal(r.liveWorkerVersion,live.version);
+ assert.match(r.liveAudioWorkerVersion,/^[a-f0-9-]{36}$/);
  assert.equal(r.source,performanceSource);assert.equal(r.request,'Ik volg je advies. Doe dat.');assert.equal(r.scope,'Only menu loading, cache delivery and matching release checks; no design or content changes');
  git('merge-base','--is-ancestor',r.liveSourceCommit,performanceSource);git('merge-base','--is-ancestor',performanceSource,'HEAD');
  const changed=[...new Set([...lines(git('diff','--name-only',performanceSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(performanceFolder)).sort();
@@ -103,7 +106,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  const checks=JSON.parse(read(folder+'local-checks.json'));
  assert.equal(checks.length,6);
  assert(checks.every(c=>c.pass===true),'All six mobile/desktop light/dark menu checks must pass');
- return {...release,performance,docentFiles:docent.files,liveSourceCommit:hamburger.liveSourceCommit,liveWorkerVersion:hamburger.liveWorkerVersion,liveAudioWorkerVersion:hamburger.liveAudioWorkerVersion};
+ return {...release,performance,docentFiles:docent.files,liveSourceCommit:performance.liveSourceCommit,liveWorkerVersion:performance.liveWorkerVersion,liveAudioWorkerVersion:performance.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);

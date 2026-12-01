@@ -30,3 +30,9 @@ test('unreviewed teacher menu script is rejected',()=>assert.throws(()=>verifyMe
 
 test('hamburger publication requires recorded authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/hamburgermenu-20261130/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
 test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
+
+test('performance publication uses the current reviewed live pair',()=>{
+ const r=JSON.parse(readFileSync('docs/menu-performance-20261201/review.json'));const checked=verifyMenuReviewRelease();
+ assert.equal(checked.liveSourceCommit,r.liveSourceCommit);assert.equal(checked.liveWorkerVersion,r.liveWorkerVersion);assert.equal(checked.liveAudioWorkerVersion,r.liveAudioWorkerVersion);
+});
+test('performance publication requires explicit authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/menu-performance-20261201/review.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
