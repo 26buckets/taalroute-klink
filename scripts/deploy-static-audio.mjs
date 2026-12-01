@@ -25,22 +25,30 @@ export async function waitForDeployment(check, pause = () => new Promise(resolve
   }
   throw Error('Deployment did not become stable within the bounded readiness check');
 }
-export async function verifyPublishedAssets(manifest, base, sourceCommit, output) {
+export async function verifyPublishedAssets(manifest, base, sourceCommit, output, pause = () => new Promise(resolve => setTimeout(resolve, 1000))) {
   assert(['https://klink.taalroute.nl', 'http://127.0.0.1:19135'].includes(base));
   let next = 0, verified = 0; const errors = [];
   await Promise.all(Array.from({length: 6}, async () => {
     while (next < manifest.length) {
       const item = manifest[next++];
-      try {
-        const response = await fetch(base + item.path, {headers: {'Accept-Encoding': 'identity'}, signal: AbortSignal.timeout(30000)});
-        assert.equal(response.status, 200, item.path);
-        if (item.part === 'audio') assert.equal(response.headers.get('x-klink-audio-release'), sourceCommit, 'Native audio route: ' + item.path);
-        const bytes = Buffer.from(await response.arrayBuffer());
-        assert.equal(bytes.length, item.bytes, item.path);
-        assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, item.path);
-        verified++;
-        if (verified % 3000 === 0) console.log('Exact published files:', verified);
-      } catch (error) { errors.push({path: item.path, message: error.message}); }
+      // Each asset may briefly reach an old edge after publication. Every retry
+      // still requires the current release, exact length and SHA-256 bytes.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const response = await fetch(base + item.path, {cache: 'no-store', headers: {'Accept-Encoding': 'identity'}, signal: AbortSignal.timeout(30000)});
+          const bytes = Buffer.from(await response.arrayBuffer());
+          assert.equal(response.status, 200, item.path);
+          if (item.part === 'audio') assert.equal(response.headers.get('x-klink-audio-release'), sourceCommit, 'Native audio route: ' + item.path);
+          assert.equal(bytes.length, item.bytes, item.path);
+          assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256, item.path);
+          verified++;
+          if (verified % 3000 === 0) console.log('Exact published files:', verified);
+          break;
+        } catch (error) {
+          if (attempt === 4) errors.push({path: item.path, message: error.message});
+          else await pause();
+        }
+      }
     }
   }));
   const result = {expected: manifest.length, verified, errors};
