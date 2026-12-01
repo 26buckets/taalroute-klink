@@ -56,8 +56,23 @@
     trigger.setAttribute('aria-expanded','false');
   }
   function observe(options){
-    const mount=()=>{for(const header of document.querySelectorAll(options.headers))install(header,header.querySelector(options.menu),options);};
-    mount();new MutationObserver(mount).observe(document.documentElement,{childList:true,subtree:true});
+    const mount=header=>install(header,header.querySelector(options.menu),options);
+    for(const header of document.querySelectorAll(options.headers))mount(header);
+    // Observe remounts, but never rescan the document for unrelated lesson updates.
+    new MutationObserver(records=>{
+      const affected=new Set();
+      for(const record of records){
+        const parent=record.target.nodeType===1?record.target:record.target.parentElement;
+        const header=parent?.closest(options.headers);
+        if(header)affected.add(header);
+        for(const node of record.addedNodes){
+          if(node.nodeType!==1)continue;
+          if(node.matches(options.headers))affected.add(node);
+          for(const nested of node.querySelectorAll(options.headers))affected.add(nested);
+        }
+      }
+      for(const header of affected)if(header.isConnected)mount(header);
+    }).observe(document.documentElement,{childList:true,subtree:true});
   }
   document.addEventListener('keydown',event=>{if(event.key!=='Escape'||document.querySelector('dialog[open]'))return;const menu=document.querySelector('.hdr001-menu[open]');if(menu){event.preventDefault();event.stopPropagation();menu.open=false;menu.querySelector(':scope > summary').focus();}},true);
   document.addEventListener('close',()=>{if(dialogMenuTrigger&&!document.querySelector('dialog[open]')){if(dialogMenuTrigger.isConnected)dialogMenuTrigger.focus();dialogMenuTrigger=undefined;}},true);

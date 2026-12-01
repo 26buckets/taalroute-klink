@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import '../public/taalroute-menu/header-controls.css';
-import '../public/taalroute-menu/app-chooser.css';
-import '../public/taalroute-menu/menu-controls.css?v=menu-review-20261128';
+import '../public/taalroute-menu/header-controls.7a112a7c52de029b.css';
+import '../public/taalroute-menu/app-chooser.87c794c2a87c0d9d.css';
+import '../public/taalroute-menu/menu-controls.29548e0911f49513.css';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import './learner-ui.css';
@@ -58,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl">
-      <head><Script strategy="beforeInteractive" src="/taalroute-menu/appearance.js" data-preference-key="taalroute-klink-appearance-v1"/><Script strategy="beforeInteractive" src="/taalroute-menu/menu-controls.js?v=delen-20261024" data-share-app="klink"/></head>
+      <head><Script strategy="beforeInteractive" src="/taalroute-menu/appearance.7b45b09d5f4ed7ae.js" data-preference-key="taalroute-klink-appearance-v1"/><Script strategy="beforeInteractive" src="/taalroute-menu/menu-controls.7370064849b8a406.js" data-share-app="klink"/></head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased klink-motion`}
       >

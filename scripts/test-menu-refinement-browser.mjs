@@ -50,7 +50,11 @@ try {
     await page.locator('[data-collection]').first().waitFor();
     assert(await selected(), `13th collection retained ${width}`);
     await page.waitForFunction(id => document.activeElement?.getAttribute('data-collection') === id, id);
-    assert(await page.evaluate(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2; }), 'Returned card has visible focus after a pointer click too');
+    // The approved November pointer policy keeps mouse focus quiet and keyboard focus visible.
+    assert(await page.evaluate(() => !document.activeElement.matches(':focus-visible')), 'Pointer return keeps the approved quiet focus');
+    await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('data-collection')),id);
+    assert(await page.evaluate(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2; }), 'Returned card retains visible keyboard focus');
     const rect = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, screen: innerHeight }; });
     assert(rect.top >= 0 && rect.bottom <= rect.screen, `${width}: return target ${JSON.stringify(rect)}`);
     await page.keyboard.press('Enter'); await page.locator('.is-mixed-round').waitFor();

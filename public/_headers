@@ -3,3 +3,33 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# BEGIN VERSIONED TAALROUTE MENU
+/taalroute-menu/app-chooser.*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/taalroute-menu/appearance.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/taalroute-menu/header-controls.*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/taalroute-menu/header-controls.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/taalroute-menu/menu-controls.*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/taalroute-menu/share-controls.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/taalroute-menu/menu-controls.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# END VERSIONED TAALROUTE MENU

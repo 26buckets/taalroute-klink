@@ -104,8 +104,8 @@ try {
     const collection = chapterCollections('sound-path')[0];
     await page.goto(`${base}/${chapterHash({ chapter: 'sounds', activity: 'sound-path', collection: collection.id, level: 'all' })}`);
     await page.locator('.is-mixed-round').waitFor();
-    assert.equal(await page.locator('[aria-label="Je bent hier"]').innerText(), 'Oefenen · Klanken');
-    assert(await page.locator('[aria-label="Je bent hier"]').evaluate(el => el.classList.contains('sr-only')), 'Keep orientation for screen readers without the repeated visual heading');
+    assert.equal(await page.getByText('Je bent hier: Oefenen · Klanken',{exact:true}).innerText(), 'Je bent hier: Oefenen · Klanken');
+    assert(await page.getByText('Je bent hier: Oefenen · Klanken',{exact:true}).evaluate(el => el.classList.contains('sr-only')), 'Keep orientation for screen readers without the repeated visual heading');
     assert.equal(await page.locator('.cp-chapters h1').innerText(), 'Klanken in woorden');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `learner overflow ${width}`);
     const next = page.locator('.cp-exercise-feedback > button');
