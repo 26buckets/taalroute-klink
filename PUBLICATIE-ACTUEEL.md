@@ -1,3 +1,13 @@
+# Menuoptimalisatie gepubliceerd — 1 december 2026
+
+Livebron `9e46dde58a9b5f904797038d598ea582ed8fcbd9`, appversie `9173d820-f22b-4efc-ae20-331818999209`, audioversie `3ef6203a-1b44-4ae6-b2f1-86fad66cd13c`. Via de normale `npm run deploy`; alle 8752 appbestanden en 13831 audiobestanden exact teruggelezen. Zes live-menucontroles op 320/390/1440 pixels in licht/donker en de browsercachecontrole geslaagd.
+
+Alleen het laden en bewaren van menucode en de begrensde headerobservatie zijn aangepast. Vormgeving, inhoud, media, opslag en functies blijven behouden. De vaste uiterlijkreferenties zijn ongewijzigd. De publicatiecontrole gebruikt de huidige goedgekeurde voorganger en hercontroleert kortdurende oude edge-antwoorden begrensd, met behoud van versie-, lengte- en SHA-256-controle en automatische terugval.
+
+Bewijs: `docs/menu-performance-20261201/live.json`, `review.json` en `asset-retry.test.mjs`. Deze bewijsopvolger wijzigt geen runtime en vraagt geen herpublicatie.
+
+---
+
 # Gelijk hamburgermenu — 30 november 2026
 
 Gepubliceerde bron `610349e811ab3edc6e23daa704620a679df3e7c2`, appversie `858b4c88-120f-447d-834c-24febaeb26a5`. Alle 13.831 audiobestanden en 8.743 appbestanden zijn exact teruggelezen. Zes live-menuweergaven op 320/390/1440 pixels in licht/donker slagen. Alleen de goedgekeurde binnenkant van het hamburgermenu is gewijzigd; vaste vormgeving, inhoud, opslag en overige functies blijven behouden. Zie `docs/hamburgermenu-20261130/live.json` voor bewijs en de vastgelegde tussenpublicatie.

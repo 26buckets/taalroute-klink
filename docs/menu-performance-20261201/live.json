@@ -1,0 +1,275 @@
+{
+  "sourceCommit": "9e46dde58a9b5f904797038d598ea582ed8fcbd9",
+  "appHosting": {
+    "name": "taalroute-klink",
+    "versions": [
+      {
+        "id": "9173d820-f22b-4efc-ae20-331818999209",
+        "percent": 100,
+        "metadata": {
+          "created_on": "2026-12-01T22:05:05.297547Z",
+          "source": "wrangler",
+          "author_id": "c3948687c1b2e31030c808263ed47050",
+          "author_email": "nico@knoestertrainingen.nl",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      }
+    ]
+  },
+  "audioHosting": {
+    "name": "taalroute-klink-audio",
+    "versions": [
+      {
+        "id": "3ef6203a-1b44-4ae6-b2f1-86fad66cd13c",
+        "percent": 100,
+        "metadata": {
+          "created_on": "2026-12-01T22:03:03.601008Z",
+          "source": "wrangler",
+          "author_id": "c3948687c1b2e31030c808263ed47050",
+          "author_email": "nico@knoestertrainingen.nl",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      }
+    ]
+  },
+  "scope": "Menu loading, versioned cache and bounded header observation; appearance, functions and content unchanged",
+  "liveChecks": [
+    {
+      "app": "klink",
+      "width": 320,
+      "theme": "light",
+      "live": true,
+      "style": {
+        "width": 304,
+        "radius": "0px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "second": "tr-menu-appearance",
+        "modes": 3
+      },
+      "lazyShare": true,
+      "pass": true,
+      "errors": [],
+      "geometry": {
+        "first": true,
+        "sameRow": true,
+        "overlap": false,
+        "width": 278,
+        "overflow": false,
+        "panelOverflow": false
+      }
+    },
+    {
+      "app": "klink",
+      "width": 320,
+      "theme": "dark",
+      "live": true,
+      "style": {
+        "width": 304,
+        "radius": "0px",
+        "font": "14px",
+        "bg": "rgb(23, 34, 50)",
+        "second": "tr-menu-appearance",
+        "modes": 3
+      },
+      "lazyShare": true,
+      "pass": true,
+      "errors": [],
+      "geometry": {
+        "first": true,
+        "sameRow": true,
+        "overlap": false,
+        "width": 278,
+        "overflow": false,
+        "panelOverflow": false
+      }
+    },
+    {
+      "app": "klink",
+      "width": 390,
+      "theme": "light",
+      "live": true,
+      "style": {
+        "width": 340,
+        "radius": "0px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "second": "tr-menu-appearance",
+        "modes": 3
+      },
+      "lazyShare": true,
+      "pass": true,
+      "errors": [],
+      "geometry": {
+        "first": true,
+        "sameRow": true,
+        "overlap": false,
+        "width": 314,
+        "overflow": false,
+        "panelOverflow": false
+      }
+    },
+    {
+      "app": "klink",
+      "width": 390,
+      "theme": "dark",
+      "live": true,
+      "style": {
+        "width": 340,
+        "radius": "0px",
+        "font": "14px",
+        "bg": "rgb(23, 34, 50)",
+        "second": "tr-menu-appearance",
+        "modes": 3
+      },
+      "lazyShare": true,
+      "pass": true,
+      "errors": [],
+      "geometry": {
+        "first": true,
+        "sameRow": true,
+        "overlap": false,
+        "width": 314,
+        "overflow": false,
+        "panelOverflow": false
+      }
+    },
+    {
+      "app": "klink",
+      "width": 1440,
+      "theme": "light",
+      "live": true,
+      "style": {
+        "width": 340,
+        "radius": "0px",
+        "font": "14px",
+        "bg": "rgb(255, 255, 255)",
+        "second": "tr-menu-appearance",
+        "modes": 3
+      },
+      "lazyShare": true,
+      "pass": true,
+      "errors": [],
+      "geometry": {
+        "first": true,
+        "sameRow": true,
+        "overlap": false,
+        "width": 314,
+        "overflow": false,
+        "panelOverflow": false
+      }
+    },
+    {
+      "app": "klink",
+      "width": 1440,
+      "theme": "dark",
+      "live": true,
+      "style": {
+        "width": 340,
+        "radius": "0px",
+        "font": "14px",
+        "bg": "rgb(23, 34, 50)",
+        "second": "tr-menu-appearance",
+        "modes": 3
+      },
+      "lazyShare": true,
+      "pass": true,
+      "errors": [],
+      "geometry": {
+        "first": true,
+        "sameRow": true,
+        "overlap": false,
+        "width": 314,
+        "overflow": false,
+        "panelOverflow": false
+      }
+    }
+  ],
+  "cacheChecks": [
+    {
+      "app": "klink",
+      "assets": [
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/menu-controls.7370064849b8a406.js",
+          "status": 200,
+          "cache": "public, max-age=31536000, immutable"
+        },
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/appearance.7b45b09d5f4ed7ae.js",
+          "status": 200,
+          "cache": "public, max-age=31536000, immutable"
+        },
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/appearance.7b45b09d5f4ed7ae.js",
+          "status": 200,
+          "cache": "public, max-age=31536000, immutable"
+        },
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/menu-controls.7370064849b8a406.js",
+          "status": 200,
+          "cache": "public, max-age=31536000, immutable"
+        }
+      ],
+      "repeat": [
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/appearance.7b45b09d5f4ed7ae.js",
+          "transferred": 0,
+          "bytes": 1969
+        },
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/menu-controls.7370064849b8a406.js",
+          "transferred": 0,
+          "bytes": 9304
+        }
+      ],
+      "cached": [
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/appearance.7b45b09d5f4ed7ae.js",
+          "disk": false,
+          "memory": true,
+          "serviceWorker": false
+        },
+        {
+          "url": "https://klink.taalroute.nl/taalroute-menu/menu-controls.7370064849b8a406.js",
+          "disk": false,
+          "memory": true,
+          "serviceWorker": false
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "verifiedAssets": {
+    "audio": {
+      "expected": 13831,
+      "verified": 13831,
+      "errors": []
+    },
+    "app": {
+      "expected": 8752,
+      "verified": 8752,
+      "errors": []
+    }
+  },
+  "canonicalPublication": {
+    "sourceCommit": "9e46dde58a9b5f904797038d598ea582ed8fcbd9",
+    "assets": {
+      "before": 22583,
+      "main": 8752,
+      "audio": 13831
+    },
+    "free": {
+      "main": 11248,
+      "audio": 6169
+    },
+    "newMeteredServices": 0,
+    "publishedAt": "2026-12-01T22:06:15.896Z"
+  },
+  "appearanceFloorPreserved": true
+}
