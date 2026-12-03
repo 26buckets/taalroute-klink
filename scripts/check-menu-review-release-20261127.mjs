@@ -60,6 +60,29 @@ function verifyBetaCorrection(read) {
  const checks=JSON.parse(read(betaFolder+'local-checks.json'));assert.equal(checks.length,6);assert(checks.every(c=>c.pass===true));
  return beta;
 }
+const removalSource='e6c7cfdaf4acc9ada50472e3e865139b709d7ec8';
+const removalFolder='docs/boekenkast-menu-20261203/';
+function verifyRemoval(read){
+ const r=JSON.parse(read(removalFolder+'approval.json'));
+ assert.equal(r.source,removalSource);assert.equal(r.approvedBy,'Nico');assert.equal(r.publicationAuthorized,true);
+ const live=JSON.parse(read('docs/menu-performance-20261201/live.json'));
+ assert.equal(r.liveSourceCommit,live.sourceCommit);
+ assert.equal(r.liveWorkerVersion,live.appHosting.versions[0].id);
+ assert.equal(r.liveAudioWorkerVersion,live.audioHosting.versions[0].id);
+ git('merge-base','--is-ancestor',r.liveSourceCommit,removalSource);git('merge-base','--is-ancestor',removalSource,'HEAD');
+ const changed=[...new Set([...lines(git('diff','--name-only',removalSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(removalFolder)).sort();
+ const allowed=['components/product/taalroute-header.tsx','scripts/check-menu-review-release-20261127.mjs','scripts/test-menu-review-release-20261127.mjs'];
+ assert.deepEqual(Object.keys(r.files).sort(),allowed.sort());
+ assert.deepEqual(changed,Object.keys(r.files).sort(),'Only Boekenkast menu removal and its release checks');
+ for(const [path,hash] of Object.entries(r.files))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
+ for(const [path,hash] of Object.entries(r.before))assert.equal(createHash('sha256').update(git('show',removalSource+':'+path)).digest('hex'),hash,path);
+ const header='components/product/taalroute-header.tsx',prior=git('show',removalSource+':'+header).toString();
+ const row='["boekenkast", "Boekenkast", "/", "#8a3045"], ';
+ assert.equal(prior.split(row).length,2);
+ assert.equal(read(header).toString(),prior.replace(row,''),'All header code except Boekenkast destination preserved');
+ const checks=JSON.parse(read(removalFolder+'local-checks.json'));assert.equal(checks.length,6);assert(checks.every(c=>c.pass===true));
+ return r;
+}
 const performanceSource='2dad0d2bd5254a0653031f73b122de151986e8ab';
 const performanceFolder='docs/menu-performance-20261201/';
 function verifyPerformance(read){
@@ -69,7 +92,7 @@ function verifyPerformance(read){
  assert.match(r.liveAudioWorkerVersion,/^[a-f0-9-]{36}$/);
  assert.equal(r.source,performanceSource);assert.equal(r.request,'Ik volg je advies. Doe dat.');assert.equal(r.scope,'Only menu loading, cache delivery and matching release checks; no design or content changes');
  git('merge-base','--is-ancestor',r.liveSourceCommit,performanceSource);git('merge-base','--is-ancestor',performanceSource,'HEAD');
- const changed=[...new Set([...lines(git('diff','--name-only',performanceSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(performanceFolder)).sort();
+ const changed=[...new Set([...lines(git('diff','--name-only',performanceSource,removalSource)),...[]])].filter(p=>!p.startsWith(performanceFolder)).sort();
  assert.deepEqual(changed,Object.keys(r.files).sort(),'Only individually reviewed menu-performance files');
  for(const [path,hash] of Object.entries(r.files))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
  for(const [path,hash] of Object.entries(r.before))assert.equal(createHash('sha256').update(git('show',performanceSource+':'+path)).digest('hex'),hash,path);
@@ -77,6 +100,8 @@ function verifyPerformance(read){
  return r;
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
+ const removal=verifyRemoval(read),removalRead=read;
+ read=path=>Object.hasOwn(removal.files,path)?git('show',removalSource+':'+path):removalRead(path);
  const performance=verifyPerformance(read),performanceRead=read;
  read=path=>Object.hasOwn(performance.before,path)?git('show',performanceSource+':'+path):performanceRead(path);
 
@@ -106,7 +131,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  const checks=JSON.parse(read(folder+'local-checks.json'));
  assert.equal(checks.length,6);
  assert(checks.every(c=>c.pass===true),'All six mobile/desktop light/dark menu checks must pass');
- return {...release,performance,docentFiles:docent.files,liveSourceCommit:performance.liveSourceCommit,liveWorkerVersion:performance.liveWorkerVersion,liveAudioWorkerVersion:performance.liveAudioWorkerVersion};
+ return {...release,performance,removal,docentFiles:docent.files,liveSourceCommit:removal.liveSourceCommit,liveWorkerVersion:removal.liveWorkerVersion,liveAudioWorkerVersion:removal.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);
