@@ -1,3 +1,11 @@
+# DigiBord-menukeuze verwijderd — 8 december 2026
+
+Livebron `2d5d5fe83ba1cafff4c59f3302b6a1c7f93d682f`, appversie `0d51a3f1-86a4-49b9-89c1-ff7c7c18acf3`, audioversie `92e9b65f-0fb5-4a67-860d-df1efcfe0337`. Via de normale publicatieroute. Alle 8752 appbestanden en 13831 audiobestanden exact teruggelezen. Zes online menucontroles op mobiel en desktop, licht en donker, geslaagd.
+
+Alleen de DigiBord-keuze uit het appmenu verwijderd op Nico’s expliciete opdracht. De directe website blijft online. De overige vormgeving, functies, inhoud, media en opslag zijn behouden. De vaste uiterlijkreferenties blijven gelden. Zie `docs/digibord-menu-20261208/live.json`. Deze bewijsopvolger vraagt geen herpublicatie.
+
+---
+
 # Boekenkast-menukeuze verwijderd — 3 december 2026
 
 Livebron `b123139869fbae5cf1a4fe504cc96dc35cc971eb`, appversie `d28201fb-6aa9-4ce1-970d-c8dd15777712`, audioversie `dc656b88-1dad-4c33-aae4-9db2b95ae57d`. Via de normale publicatieroute. Alle 8752 appbestanden en 13831 audiobestanden exact teruggelezen. Zes online menucontroles op mobiel en desktop, licht en donker, geslaagd.
