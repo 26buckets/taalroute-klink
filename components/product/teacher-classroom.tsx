@@ -36,7 +36,9 @@ import Image from "./compact-image";
 import { soundById } from "@/lib/sounds";
 import { TeacherWorkspaceFrame } from "./teacher-workspace-frame";
 import { worksheets, worksheetHash, worksheetSelection } from "@/lib/teacher-worksheets";
-import { PackageExerciseBrowser } from "./package-exercise-browser";
+import { lazy, Suspense } from "react";
+import { loadTeacherWithRecovery } from "./teacher-module-recovery";
+import { KlinkOpeningLoader } from "./klink-opening-loader";
 import { playMedia, stopMedia } from "@/lib/media-player";
 import { isWithdrawnAudio } from "@/lib/audio-policy";
 import {
@@ -64,6 +66,12 @@ import {
 } from "./teacher-route-stage";
 import "./teacher-classroom.css";
 import { WritingBoard, type Stroke } from "./writing-board";
+
+// The regular exercise needs the learner banks only after the teacher opens it.
+const PackageExerciseBrowser = lazy(() =>
+  loadTeacherWithRecovery(() => import("./package-exercise-browser"))
+    .then(({ PackageExerciseBrowser }) => ({ default: PackageExerciseBrowser }))
+);
 
 type ClipStatus = "loading" | "ready" | "missing";
 
@@ -863,6 +871,7 @@ export function TeacherClassroom({
             className="kpd-regular"
           >
             {state.regular && (
+              <Suspense fallback={<KlinkOpeningLoader />}>
               <PackageExerciseBrowser
                 pack={matPack}
                 exercises={matExercises}
@@ -883,6 +892,7 @@ export function TeacherClassroom({
                 title={`Oefen met ${matWord.word}`}
                 description="Kijk, luister en leg het woord."
               />
+              </Suspense>
             )}
           </div>
 

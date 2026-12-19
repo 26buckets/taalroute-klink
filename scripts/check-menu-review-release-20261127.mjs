@@ -120,14 +120,49 @@ function verifyPerformance(read){
  const checks=JSON.parse(read(performanceFolder+'local-checks.json'));assert.equal(checks.length,6);assert(checks.every(c=>c.pass===true));
  return r;
 }
+// The HTML worksheet release already superseded the Studio menu on main.
+// Validate the current tree against the verified live commit, then check each
+// earlier approval against the precise version of its files at that point.
+const worksheetBase='a6dd65d7be3eee3f153a5461d6c052098ed6beef';
+const studioCommit='3d314d8998014e35f6e1911e7a55fb8626c69bfd';
+const openingFile='docs/opening-20261219/approval.json';
+const openingPaths=['components/product/teacher-classroom.tsx','scripts/check-menu-review-release-20261127.mjs','scripts/test-menu-review-release-20261127.mjs','scripts/test-teacher-direct-board-browser.mjs','vite.config.ts'];
+const worksheetPaths=new Set(lines(git('diff','--name-only',studioCommit,worksheetBase)));
+function checkOpening(read) {
+ const record=JSON.parse(read(openingFile));
+ for(const path of ['PUBLICATIE-ACTUEEL.md','docs/studio-menu-20261219/live.json']){
+  assert.deepEqual(read(path),git('show',worksheetBase+':'+path),path);
+ }
+ assert.equal(record.approvedBy,'Nico');
+ assert.equal(record.liveSourceCommit,worksheetBase);
+ assert.equal(record.liveWorkerVersion,'8ccddbff-6901-43b6-9fca-f7bac110a25e');
+ assert.equal(record.liveAudioWorkerVersion,'55570f80-0541-4cdd-bfc4-4d153083072e');
+ assert.equal(record.request,"Ja, voer alle zeven fasen door, ook bij de vastgezette onderdelen. Behoud alle functies en de bestaande vormgeving. Controleer alles lokaal, zet het online en zet het daarna weer vast. Geef me een overzicht van de winst per app.");
+ git('merge-base','--is-ancestor',studioCommit,worksheetBase);
+ git('merge-base','--is-ancestor',worksheetBase,'HEAD');
+ const delta=[...new Set([...lines(git('diff','--name-only',worksheetBase)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ assert.deepEqual(delta,[...openingPaths,openingFile].sort(),'Only reviewed startup changes allowed after the live worksheets');
+ assert.deepEqual(Object.keys(record.files).sort(),openingPaths);
+ for(const path of openingPaths){
+  assert.equal(createHash('sha256').update(read(path)).digest('hex'),record.files[path],path);
+  assert.equal(createHash('sha256').update(git('show',worksheetBase+':'+path)).digest('hex'),record.before[path],path);
+ }
+ for(const path of worksheetPaths)assert(/^(?:PUBLICATIE-ACTUEEL\.md|docs\/studio-menu-20261219\/live\.json|data\/klink-|public\/(?:_redirects|compact-images-20261031\/|docent-werkbladen\/)|components\/product\/teacher-classroom\.)/.test(path),path);
+ return record;
+}
+function beforeOpening(path,read){
+ return worksheetPaths.has(path)||openingPaths.includes(path) ? git('show',studioCommit+':'+path) : read(path);
+}
 export function verifyMenuReviewRelease(read = readFileSync) {
+ const opening=checkOpening(read),latest=read;
+ read=path=>beforeOpening(path,latest);
  const studiofolder='docs/studio-menu-20261219/',base='36ebd731ced0436e93e33065021f2df5d233c39d';
  const updated=JSON.parse(read(studiofolder+'approval.json')),receipt=JSON.parse(read('docs/digibord-menu-20261208/live.json'));
  assert.equal(updated.source,base);
  assert.equal(updated.approvedBy,'Nico');assert.equal(updated.publicationAuthorized,true);
  git('merge-base','--is-ancestor',receipt.sourceCommit,base);git('merge-base','--is-ancestor',base,'HEAD');
  const studioallowed=['scripts/test-menu-review-release-20261127.mjs','app/layout.tsx','components/product/taalroute-header.tsx','public/taalroute-menu/menu-assets.json','public/taalroute-menu/menu-controls.js','public/taalroute-menu/menu-controls.fdb595f116f434e8.js','scripts/check-menu-review-release-20261127.mjs'].sort();
- const studiochanged=[...new Set([...lines(git('diff','--name-only',base)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(studiofolder)).sort();
+ const studiochanged=lines(git('diff','--name-only',base,studioCommit)).filter(p=>!p.startsWith(studiofolder)).sort();
  assert.deepEqual(studiochanged,studioallowed);assert.deepEqual(Object.keys(updated.files).sort(),studioallowed);
  for(const path of studioallowed){
   assert.equal(createHash('sha256').update(read(path)).digest('hex'),updated.files[path],path);
@@ -170,8 +205,9 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  const checks=JSON.parse(read(folder+'local-checks.json'));
  assert.equal(checks.length,6);
  assert(checks.every(c=>c.pass===true),'All six mobile/desktop light/dark menu checks must pass');
- return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:receipt.sourceCommit,liveWorkerVersion:receipt.appVersion,liveAudioWorkerVersion:receipt.audioVersion};
+ return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:opening.liveSourceCommit,liveWorkerVersion:opening.liveWorkerVersion,liveAudioWorkerVersion:opening.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
+ const latest=read;read=file=>beforeOpening(file,latest);
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);
 }

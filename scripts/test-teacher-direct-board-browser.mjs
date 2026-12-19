@@ -217,10 +217,10 @@ for (const { name, engine, options } of [
         .waitFor();
       await page.getByRole('button', { name: 'Terug naar Klink', exact: true }).click();
       await page.locator('.hdr001-menu-trigger').click();
-      await page.getByRole('link', { name: 'Klink+docent', exact: true }).click();
+      await page.locator('a[href="/#teacher/plus"]').click();
       await page.getByRole('button', { name: 'Les openen: mat', exact: true }).click();
       await page.getByRole('button', { name: 'Lesoverzicht', exact: true }).click();
-      await page.locator('.header-klink-logo').waitFor();
+      await page.locator('.taalroute-header-brand').waitFor();
       assert.equal(await page.locator('.klink-header-beta').count(),0);
       assert.equal(await page.locator('[data-classroom="active"]').count(), 0);
       assert.deepEqual(errors, []);

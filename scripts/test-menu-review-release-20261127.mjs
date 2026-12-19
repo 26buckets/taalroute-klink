@@ -32,10 +32,13 @@ test('unreviewed teacher menu script is rejected',()=>assert.throws(()=>verifyMe
 test('hamburger publication requires recorded authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/hamburgermenu-20261130/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
 test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
 
-test('menu removal uses the current reviewed live pair',()=>{
- const r=JSON.parse(readFileSync('docs/digibord-menu-20261208/live.json'));const checked=verifyMenuReviewRelease();
- assert.equal(checked.liveSourceCommit,r.sourceCommit);assert.equal(checked.liveWorkerVersion,r.appVersion);assert.equal(checked.liveAudioWorkerVersion,r.audioVersion);
+test('startup approval uses the currently deployed worksheet and recording versions',()=>{
+ const r=JSON.parse(readFileSync('docs/opening-20261219/approval.json'));const checked=verifyMenuReviewRelease();
+ assert.equal(checked.liveSourceCommit,r.liveSourceCommit);assert.equal(checked.liveWorkerVersion,r.liveWorkerVersion);assert.equal(checked.liveAudioWorkerVersion,r.liveAudioWorkerVersion);
 });
+for (const path of ['components/product/teacher-classroom.tsx','vite.config.ts','docs/studio-menu-20261219/live.json']) {
+ test('unreviewed changes are rejected for '+path,()=>assert.throws(()=>verifyMenuReviewRelease(p=>p===path?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
+}
 test('performance publication requires explicit authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/menu-performance-20261201/review.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
 
 test('Boekenkast removal requires its own authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/boekenkast-menu-20261203/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
