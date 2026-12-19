@@ -1,3 +1,9 @@
+# Docentmenu vereenvoudigd — 19 december 2026
+
+Livebron `3d314d8998014e35f6e1911e7a55fb8626c69bfd`, appversie `8990919f-c67c-445c-93f8-bd5c147efa0b`, audioversie `55570f80-0541-4cdd-bfc4-4d153083072e`.
+
+De handleiding staat in het menu. Klink+docent verschijnt alleen buiten de docentpagina. Lesmateriaal en Inzichten blijven bereikbaar. De vormgeving is opnieuw vastgezet.
+
 # DigiBord-menukeuze verwijderd — 8 december 2026
 
 Livebron `2d5d5fe83ba1cafff4c59f3302b6a1c7f93d682f`, appversie `0d51a3f1-86a4-49b9-89c1-ff7c7c18acf3`, audioversie `92e9b65f-0fb5-4a67-860d-df1efcfe0337`. Via de normale publicatieroute. Alle 8752 appbestanden en 13831 audiobestanden exact teruggelezen. Zes online menucontroles op mobiel en desktop, licht en donker, geslaagd.
