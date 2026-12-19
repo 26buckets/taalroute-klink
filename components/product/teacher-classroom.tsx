@@ -1050,16 +1050,16 @@ export function TeacherMaterials() {
           </a>)}
         </nav>
         <div className="kpd-worksheet-actions">
-          <p>{sheet.title} · 2 pagina’s · 10 opdrachten</p>
+          <p>{sheet.title} · {sheet.previews.length} pagina’s · 10 opdrachten</p>
           <a className="primary-button" href={sheet.pdf} target="_blank" rel="noopener"><Printer />Openen en printen<span className="sr-only"> (in nieuw tabblad)</span></a>
           <a className="secondary-button" href={sheet.pdf} download={sheet.pdf.split("/").pop() + ".html"}><Download />HTML bewaren</a>
         </div>
-        <p className="kpd-print-tip">Dubbelzijdig printen: omslaan over de lange zijde.</p>
-        <div className="kpd-worksheet-previews" aria-label={`${lesson.title} · ${sheet.title} · beide zijden`}>
+        <p className="kpd-print-tip">Print op A4 op ware grootte.</p>
+        <div className="kpd-worksheet-previews" aria-label={`${lesson.title} · ${sheet.title} · alle pagina’s`}>
           {sheet.previews.map((src, i) => <figure key={src}>
-            <figcaption>{i === 0 ? "Voorkant" : "Achterkant"}</figcaption>
-            <a href={`${sheet.pdf}#page=${i + 1}`} target="_blank" rel="noopener" aria-label={`${i === 0 ? "Voorkant" : "Achterkant"} groter bekijken (in nieuw tabblad)`}>
-              <Image src={src} alt={`${lesson.title} · ${sheet.title}, ${i === 0 ? "voorkant" : "achterkant"}`} width="595" height="842" loading="eager" />
+            <figcaption>Pagina {i + 1}</figcaption>
+            <a href={`${sheet.pdf}#page=${i + 1}`} target="_blank" rel="noopener" aria-label={`Pagina ${i + 1} groter bekijken (in nieuw tabblad)`}>
+              <Image src={src} alt={`${lesson.title} · ${sheet.title}, pagina ${i + 1}`} width="595" height="842" loading="eager" />
             </a>
           </figure>)}
         </div>

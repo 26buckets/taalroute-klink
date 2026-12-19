@@ -1227,7 +1227,7 @@
 .kpd-worksheet-rounds a { flex: 1; }
 .kpd-worksheet-rounds [aria-current] { background: var(--primary); color: var(--paper); border-color: var(--primary); }
 .kpd-worksheet-actions p { flex: 1; margin: 0; }
-.kpd-worksheet-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.kpd-worksheet-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .kpd-worksheet-previews figure { min-width: 0; margin: 0; }
 .kpd-worksheet-previews figcaption { margin-bottom: 8px; }
 .kpd-worksheet-previews img { display: block; width: 100%; height: auto; background: white; border: 1px solid var(--line); }
