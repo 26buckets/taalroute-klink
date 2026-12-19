@@ -1051,14 +1051,14 @@ export function TeacherMaterials() {
         </nav>
         <div className="kpd-worksheet-actions">
           <p>{sheet.title} · 2 pagina’s · 10 opdrachten</p>
-          <a className="primary-button" href={sheet.pdf} target="_blank" rel="noopener"><Printer />Openen en printen<span className="sr-only"> (PDF in nieuw tabblad)</span></a>
-          <a className="secondary-button" href={sheet.pdf} download><Download />Downloaden</a>
+          <a className="primary-button" href={sheet.pdf} target="_blank" rel="noopener"><Printer />Openen en printen<span className="sr-only"> (in nieuw tabblad)</span></a>
+          <a className="secondary-button" href={sheet.pdf} download={sheet.pdf.split("/").pop() + ".html"}><Download />HTML bewaren</a>
         </div>
         <p className="kpd-print-tip">Dubbelzijdig printen: omslaan over de lange zijde.</p>
         <div className="kpd-worksheet-previews" aria-label={`${lesson.title} · ${sheet.title} · beide zijden`}>
           {sheet.previews.map((src, i) => <figure key={src}>
             <figcaption>{i === 0 ? "Voorkant" : "Achterkant"}</figcaption>
-            <a href={`${sheet.pdf}#page=${i + 1}`} target="_blank" rel="noopener" aria-label={`${i === 0 ? "Voorkant" : "Achterkant"} groter bekijken (PDF in nieuw tabblad)`}>
+            <a href={`${sheet.pdf}#page=${i + 1}`} target="_blank" rel="noopener" aria-label={`${i === 0 ? "Voorkant" : "Achterkant"} groter bekijken (in nieuw tabblad)`}>
               <Image src={src} alt={`${lesson.title} · ${sheet.title}, ${i === 0 ? "voorkant" : "achterkant"}`} width="595" height="842" loading="eager" />
             </a>
           </figure>)}
@@ -1077,8 +1077,8 @@ export function TeacherMaterials() {
               </li>)}</ol>
             </article>
             <button className="secondary-button" onClick={() => window.print()}><Printer />Print antwoorden</button>
-            <a className="secondary-button" href={"answerPdf" in sheet && typeof sheet.answerPdf === "string" ? sheet.answerPdf : "/docent-werkbladen/kpd08/docentantwoorden.pdf"} download><Download />{"answerPdf" in sheet ? "Antwoordblad (PDF)" : "Alle docentantwoorden (PDF)"}</a>
-            {"planPdf" in lesson && typeof lesson.planPdf === "string" && <a className="secondary-button" href={lesson.planPdf} download><Download />Docentlesplan (PDF)</a>}
+            <a className="secondary-button" href={"answerPdf" in sheet && typeof sheet.answerPdf === "string" ? sheet.answerPdf : "/docent-werkbladen/kpd08/docentantwoorden"} target="_blank" rel="noopener"><Printer />{"answerPdf" in sheet ? "Antwoordblad" : "Alle docentantwoorden"}</a>
+            {"planPdf" in lesson && typeof lesson.planPdf === "string" && <a className="secondary-button" href={lesson.planPdf} target="_blank" rel="noopener"><Printer />Docentlesplan</a>}
           </details>
         </div>
       </>}
