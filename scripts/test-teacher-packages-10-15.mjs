@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
 import extra from '../data/klink-docent-extra-lessons-10-15.json' with {type:'json'};
 import prior from '../data/klink-docent-extra-lessons.json' with {type:'json'};
 import {classroomLessons,getClassroomLesson,freshClassroom,placeTile,restoreClassroom,classroomSoundId,sequenceForRoute,isCorrectSequence} from '../lib/teacher-classroom.ts';
@@ -16,7 +15,7 @@ void test('packages 10–15 append twenty complete lessons and retain the previo
  const ids=new Set();let phases=0,answers=0;
  for(const source of extra){
   const l=getClassroomLesson(source.id);assert.equal(l.word.id,source.wordRef);assert.equal(l.routes.b.example,source.source.sentence);assert.deepEqual(l.routes.c.example.split('\n'),source.source.text);
-  assert(l.exercises.length);for(const f of [l.boardImage,l.word.audio,source.worksheet.planPdf])assert(readFileSync('public'+f).length>100);
+  assert(l.exercises.length);for(const f of [l.boardImage,l.word.audio,source.worksheet.planPdf+'.html'])assert(readFileSync('public'+f).length>100);
   for(const r of ['a','b','c']){
    assert.equal(l.routes[r].phases.length,8);phases+=8;
    for(const p of l.routes[r].phases){for(const k of ['title','prompt','action','observe','expected','hint','studentAction','visible','materials'])assert(p[k],l.id+'/'+r+'/'+k);assert(p.minutes>0);assert(!/Alfa [ABC]|KPD-|schema|importgarantie/.test(p.prompt+' '+p.studentAction));}
@@ -24,7 +23,23 @@ void test('packages 10–15 append twenty complete lessons and retain the previo
    const s=source.worksheet.rounds[r];assert.equal(s.answers.length,10);
    for(const x of s.answers){assert(x.title&&x.body&&x.answer&&x.criteria);assert(!ids.has(x.id));ids.add(x.id);answers++;}
    const pick=worksheetSelection(worksheetHash(l.id,r,true));assert.equal(pick.lesson.id,l.id);assert.equal(pick.round,r);assert(pick.fromLesson);
-   for(const f of [s.pdf,s.answerPdf]){const info=execFileSync('pdfinfo',['public'+f],{encoding:'utf8'});assert.match(info,/Pages:\s+2\b/);assert.match(info,/Page size:.*A4/);}
+   const pack15 = source.source.package === 15;
+   const pageCount = pack15 ? 4 : 3;
+   assert.deepEqual(s.previews,Array.from({length:pageCount},(_,i)=>s.pdf+'-'+(i+1)+'.png'));
+   for(const [path,count] of [[s.pdf,pageCount],[s.answerPdf,pack15?1:2]]){
+    const html=readFileSync('public'+path+'.html','utf8');
+    assert.match(html,/size:\s*A4/);
+    assert.equal((html.match(/<article\b/g)||[]).length,count,path);
+    if(pack15 && path===s.answerPdf){
+     assert.equal((html.match(/<li>/g)||[]).length,10);
+     for(const a of s.answers)assert(html.includes('<li>'+a.answer+'</li>'),a.id);
+    }
+    if(pack15 && path===s.pdf){
+     assert.equal((html.match(/translate\(204 42\) scale\(0\.026\)/g)||[]).length,4);
+     for(const a of s.answers)assert(html.includes('>'+a.title+'</text>'),a.id);
+     for(let i=1;i<=pageCount;i++)assert(html.includes('id="page='+i+'"'));
+    }
+   }
    for(const f of s.previews)assert(readFileSync('public'+f).length>1000);
   }
  }
@@ -46,5 +61,12 @@ void test('source review blockers have matching questions, precise answers and e
  for(const [w,q]of [['kook','Wie kookt de bonen?'],['koop','Wie koopt een brood?'],['maak','Wie maakt een kaart?']])assert.equal(item(w,'b',8).title,q);
  assert(!/gekocht/.test(item('koop','c',10).answer));assert(!/erop/.test(item('maak','c',10).answer));
  const month=getClassroomLesson('maand');for(const r of ['b','c'])for(const p of month.routes[r].phases)assert.match(p.prompt,/Oefensituatie: het is nu april 2027/);
- assert.match(item('maand','a',2).answer,/4 t/);assert.equal(item('maand','a',8).answer,'d');assert.equal(item('mee','b',8).answer,'buur');assert(!/gedaan/.test(item('mee','c',10).answer));assert.equal(item('meer','b',4).answer,'meer soep');assert.equal(item('meer','c',8).answer,'In mijn kom.');
+ assert.match(item('maand','a',2).answer,/m – aa – n – t/);
+ assert.match(item('maand','a',8).answer,/Links maan, rechts maand/);
+ assert.match(item('maand','a',9).answer,/Kruis t aan en schrijf d/);
+ assert.match(item('mee','b',8).answer,/Sara stelt de vraag/);
+ assert.match(item('mee','c',10).answer,/vier uur/);
+ assert.equal(item('meer','b',4).answer,'De hoeveelheid wordt groter.');
+ assert.equal(item('meer','c',8).answer,'Links 2 en rechts 1.');
+ assert.match(item('maan','b',10).answer,/Foto A .*boven het huis.*Foto B .*boven de boom/);
 });
