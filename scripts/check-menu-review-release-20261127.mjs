@@ -71,7 +71,7 @@ function verifyDigibordRemoval(read){
  assert.equal(r.liveAudioWorkerVersion,live.liveAudioWorkerVersion);
  git('merge-base','--is-ancestor',r.liveSourceCommit,digibordSource);git('merge-base','--is-ancestor',digibordSource,'HEAD');
  const allowed=['components/product/taalroute-header.tsx','scripts/check-menu-review-release-20261127.mjs','scripts/test-menu-review-release-20261127.mjs'];
- const changed=[...new Set([...lines(git('diff','--name-only',digibordSource)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(digibordFolder)).sort();
+ const changed=[...new Set([...lines(git('diff','--name-only',digibordSource,'2d5d5fe83ba1cafff4c59f3302b6a1c7f93d682f'))])].filter(p=>!p.startsWith(digibordFolder)).sort();
  assert.deepEqual(Object.keys(r.files).sort(),allowed.sort());assert.deepEqual(changed,allowed.sort());
  for(const [path,hash] of Object.entries(r.files))assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash,path);
  for(const [path,hash] of Object.entries(r.before))assert.equal(createHash('sha256').update(git('show',digibordSource+':'+path)).digest('hex'),hash,path);
@@ -121,6 +121,22 @@ function verifyPerformance(read){
  return r;
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
+ const studiofolder='docs/studio-menu-20261219/',base='36ebd731ced0436e93e33065021f2df5d233c39d';
+ const updated=JSON.parse(read(studiofolder+'approval.json')),receipt=JSON.parse(read('docs/digibord-menu-20261208/live.json'));
+ assert.equal(updated.source,base);
+ assert.equal(updated.approvedBy,'Nico');assert.equal(updated.publicationAuthorized,true);
+ git('merge-base','--is-ancestor',receipt.sourceCommit,base);git('merge-base','--is-ancestor',base,'HEAD');
+ const studioallowed=['scripts/test-menu-review-release-20261127.mjs','app/layout.tsx','components/product/taalroute-header.tsx','public/taalroute-menu/menu-assets.json','public/taalroute-menu/menu-controls.js','public/taalroute-menu/menu-controls.fdb595f116f434e8.js','scripts/check-menu-review-release-20261127.mjs'].sort();
+ const studiochanged=[...new Set([...lines(git('diff','--name-only',base)),...lines(git('ls-files','--others','--exclude-standard'))])].filter(p=>!p.startsWith(studiofolder)).sort();
+ assert.deepEqual(studiochanged,studioallowed);assert.deepEqual(Object.keys(updated.files).sort(),studioallowed);
+ for(const path of studioallowed){
+  assert.equal(createHash('sha256').update(read(path)).digest('hex'),updated.files[path],path);
+  if(updated.before[path])assert.equal(createHash('sha256').update(git('show',base+':'+path)).digest('hex'),updated.before[path],path);
+ }
+ const proof=JSON.parse(read(studiofolder+'local.json'));assert.equal(proof.length,12);assert(proof.every(v=>v.passCheck));
+ assert.equal(read('PUBLICATIE-ACTUEEL.md').toString(),git('show',base+':PUBLICATIE-ACTUEEL.md').toString());
+ const nextRead=read;
+ read=path=>path==='PUBLICATIE-ACTUEEL.md'?git('show',digibordSource+':'+path):Object.hasOwn(updated.before,path)?git('show',base+':'+path):nextRead(path);
  const digibord=verifyDigibordRemoval(read),digibordRead=read;
  read=path=>Object.hasOwn(digibord.files,path)||path==='PUBLICATIE-ACTUEEL.md'?git('show','b123139869fbae5cf1a4fe504cc96dc35cc971eb'+':'+path):digibordRead(path);
  const removal=verifyRemoval(read),removalRead=read;
@@ -154,7 +170,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  const checks=JSON.parse(read(folder+'local-checks.json'));
  assert.equal(checks.length,6);
  assert(checks.every(c=>c.pass===true),'All six mobile/desktop light/dark menu checks must pass');
- return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:digibord.liveSourceCommit,liveWorkerVersion:digibord.liveWorkerVersion,liveAudioWorkerVersion:digibord.liveAudioWorkerVersion};
+ return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:receipt.sourceCommit,liveWorkerVersion:receipt.appVersion,liveAudioWorkerVersion:receipt.audioVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);

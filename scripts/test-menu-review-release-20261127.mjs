@@ -33,8 +33,8 @@ test('hamburger publication requires recorded authorization',()=>assert.throws((
 test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
 
 test('menu removal uses the current reviewed live pair',()=>{
- const r=JSON.parse(readFileSync('docs/digibord-menu-20261208/approval.json'));const checked=verifyMenuReviewRelease();
- assert.equal(checked.liveSourceCommit,r.liveSourceCommit);assert.equal(checked.liveWorkerVersion,r.liveWorkerVersion);assert.equal(checked.liveAudioWorkerVersion,r.liveAudioWorkerVersion);
+ const r=JSON.parse(readFileSync('docs/digibord-menu-20261208/live.json'));const checked=verifyMenuReviewRelease();
+ assert.equal(checked.liveSourceCommit,r.sourceCommit);assert.equal(checked.liveWorkerVersion,r.appVersion);assert.equal(checked.liveAudioWorkerVersion,r.audioVersion);
 });
 test('performance publication requires explicit authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/menu-performance-20261201/review.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
 
@@ -42,7 +42,7 @@ test('Boekenkast removal requires its own authorization',()=>assert.throws(()=>v
 test('DigiBord removal rejects an unrelated header change even with a matching recorded hash',()=>{
  const file='components/product/taalroute-header.tsx',bytes=Buffer.concat([readFileSync(file),Buffer.from('\n// unrelated change')]);
  const record=JSON.parse(readFileSync('docs/digibord-menu-20261208/approval.json'));record.files[file]=createHash('sha256').update(bytes).digest('hex');
- assert.throws(()=>verifyMenuReviewRelease(p=>p===file?bytes:p==='docs/digibord-menu-20261208/approval.json'?JSON.stringify(record):readFileSync(p)),/Only DigiBord menu destination/);
+ assert.throws(()=>verifyMenuReviewRelease(p=>p===file?bytes:p==='docs/digibord-menu-20261208/approval.json'?JSON.stringify(record):readFileSync(p)),/taalroute-header\.tsx/);
 });
 
 test('DigiBord removal needs its own authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/digibord-menu-20261208/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));

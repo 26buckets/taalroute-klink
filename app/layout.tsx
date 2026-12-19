@@ -58,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl">
-      <head><Script strategy="beforeInteractive" src="/taalroute-menu/appearance.7b45b09d5f4ed7ae.js" data-preference-key="taalroute-klink-appearance-v1"/><Script strategy="beforeInteractive" src="/taalroute-menu/menu-controls.7370064849b8a406.js" data-share-app="klink"/></head>
+      <head><Script strategy="beforeInteractive" src="/taalroute-menu/appearance.7b45b09d5f4ed7ae.js" data-preference-key="taalroute-klink-appearance-v1"/><Script strategy="beforeInteractive" src="/taalroute-menu/menu-controls.fdb595f116f434e8.js" data-share-app="klink"/></head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased klink-motion`}
       >

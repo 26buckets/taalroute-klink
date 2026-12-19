@@ -41,12 +41,18 @@
       teacher.className = 'tr-teacher-shortcut';
       teacher.style.setProperty('border-radius', '8px', 'important');
       teacher.href = teacherHref;
-      teacher.innerHTML = icon('teacher')+'<span>Docentgedeelte</span>';
+      teacher.innerHTML = icon('teacher')+'<span>Klink+docent</span>';
       if (new URL(teacher.href).origin !== location.origin) {
         teacher.target = '_blank';
         teacher.rel = 'noopener noreferrer';
       }
       group.append(teacher);
+      const syncTeacher = () => {
+        if (location.hash === '#teacher/plus') teacher.remove();
+        else if (!teacher.isConnected) group.append(teacher);
+      };
+      syncTeacher();
+      window.addEventListener('hashchange',syncTeacher);
       for (const link of panel.querySelectorAll('a')) {
         if (link !== manual && link.href === teacher.href && /^(voor docenten|docentgedeelte|klink\+docent)$/i.test(link.textContent.trim())) link.dataset.teacherMenuDuplicate = '';
       }
