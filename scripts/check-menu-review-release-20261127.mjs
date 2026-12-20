@@ -143,7 +143,7 @@ function checkPreviewRelease(read){
  assert.deepEqual(currentChanges(),[...Object.keys(r.files),previewRecord].sort());
  for(const path of new Set([...previousChanges,...Object.keys(r.files)])){
   if(Object.hasOwn(r.files,path)){
-   assert(/^(?:components\/product\/teacher-classroom\.tsx|data\/lesson-thumb-20261220\.json|scripts\/(?:check|test)-menu-review-release-20261127\.mjs|public\/lesson-thumb-20261220\/[a-f0-9]{16}\.webp)$/.test(path),path);
+   assert(/^(?:components\/product\/teacher-classroom\.tsx|data\/(?:lesson-thumb-20261220|klink-image-preparation)\.json|scripts\/(?:check|test)-menu-review-release-20261127\.mjs|public\/lesson-thumb-20261220\/[a-f0-9]{16}\.webp)$/.test(path),path);
    assert.equal(createHash('sha256').update(read(path)).digest('hex'),r.files[path],path);
   }else assert.deepEqual(read(path),git('show',worksheet15+':'+path),path);
  }
