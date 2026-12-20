@@ -33,6 +33,7 @@ import {
   Download,
 } from "lucide-react";
 import Image from "./compact-image";
+import lessonThumbs from "../../data/lesson-thumb-20261220.json";
 import { soundById } from "@/lib/sounds";
 import { TeacherWorkspaceFrame } from "./teacher-workspace-frame";
 import { worksheets, worksheetHash, worksheetSelection } from "@/lib/teacher-worksheets";
@@ -480,7 +481,7 @@ export function TeacherClassroom({
         {matchingLessons.length === 0 && <p><output>Geen les gevonden. Probeer een ander woord.</output></p>}
         <div className="kpd-lesson-list">
           {matchingLessons.map(lesson => <button key={lesson.id} className="kpd-lesson-choice" aria-label={`Les openen: ${lesson.word.word}`} onClick={() => start(lesson.id)}>
-            <Image src={lesson.boardImage!} alt="" width={120} height={120} />
+            <Image src={(lessonThumbs as Record<string, string>)[lesson.boardImage!] ?? lesson.boardImage!} alt="" width={120} height={120} />
             <span>{lesson.word.word}</span><ArrowRight aria-hidden="true" />
           </button>)}
         </div>

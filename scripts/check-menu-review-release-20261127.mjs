@@ -128,6 +128,30 @@ const studioCommit='3d314d8998014e35f6e1911e7a55fb8626c69bfd';
 const openingFile='docs/opening-20261219/approval.json';
 const openingPaths=['components/product/teacher-classroom.tsx','scripts/check-menu-review-release-20261127.mjs','scripts/test-menu-review-release-20261127.mjs','scripts/test-teacher-direct-board-browser.mjs','vite.config.ts'];
 const worksheetPaths=new Set(lines(git('diff','--name-only',studioCommit,worksheetBase)));
+// The next worksheet publication and the image-only successor have separate, exact manifests.
+const previousOpening='6c12b0dce17ba57855ca2c1ff476d6668798e2c8', worksheet15='87c5d143e5142e6685bd93918bcc9a78004537ca';
+const previewRecord='docs/lesson-thumb-20261220/approval.json';
+const previousChanges=lines(git('diff','--name-only',previousOpening,worksheet15));
+const currentChanges=()=>[...new Set([...lines(git('diff','--name-only',worksheet15)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+function checkPreviewRelease(read){
+ const r=JSON.parse(read(previewRecord));
+ assert.equal(r.approvedBy,'Nico');assert.equal(r.publicationAuthorized,true);
+ assert.equal(r.liveSourceCommit,worksheet15);
+ assert.equal(r.liveWorkerVersion,'5ed50a9e-5c03-4e0c-adf7-e3fb3a61b31f');assert.equal(r.liveAudioWorkerVersion,'1243f6ac-70d4-46bb-9780-5c4383bc5031');
+ git('merge-base','--is-ancestor',previousOpening,worksheet15);
+ git('merge-base','--is-ancestor',worksheet15,'HEAD');
+ assert.deepEqual(currentChanges(),[...Object.keys(r.files),previewRecord].sort());
+ for(const path of new Set([...previousChanges,...Object.keys(r.files)])){
+  if(Object.hasOwn(r.files,path)){
+   assert(/^(?:components\/product\/teacher-classroom\.tsx|data\/lesson-thumb-20261220\.json|scripts\/(?:check|test)-menu-review-release-20261127\.mjs|public\/lesson-thumb-20261220\/[a-f0-9]{16}\.webp)$/.test(path),path);
+   assert.equal(createHash('sha256').update(read(path)).digest('hex'),r.files[path],path);
+  }else assert.deepEqual(read(path),git('show',worksheet15+':'+path),path);
+ }
+ return r;
+}
+function beforePreview(path,read){
+ return previousChanges.includes(path)||['components/product/teacher-classroom.tsx','scripts/check-menu-review-release-20261127.mjs','scripts/test-menu-review-release-20261127.mjs'].includes(path)?git('show',previousOpening+':'+path):read(path);
+}
 function checkOpening(read) {
  const record=JSON.parse(read(openingFile));
  for(const path of ['PUBLICATIE-ACTUEEL.md','docs/studio-menu-20261219/live.json']){
@@ -140,7 +164,7 @@ function checkOpening(read) {
  assert.equal(record.request,"Ja, voer alle zeven fasen door, ook bij de vastgezette onderdelen. Behoud alle functies en de bestaande vormgeving. Controleer alles lokaal, zet het online en zet het daarna weer vast. Geef me een overzicht van de winst per app.");
  git('merge-base','--is-ancestor',studioCommit,worksheetBase);
  git('merge-base','--is-ancestor',worksheetBase,'HEAD');
- const delta=[...new Set([...lines(git('diff','--name-only',worksheetBase)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ const delta=[...new Set([...lines(git('diff','--name-only',worksheetBase,previousOpening))])].sort();
  assert.deepEqual(delta,[...openingPaths,openingFile].sort(),'Only reviewed startup changes allowed after the live worksheets');
  assert.deepEqual(Object.keys(record.files).sort(),openingPaths);
  for(const path of openingPaths){
@@ -154,7 +178,8 @@ function beforeOpening(path,read){
  return worksheetPaths.has(path)||openingPaths.includes(path) ? git('show',studioCommit+':'+path) : read(path);
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
- const opening=checkOpening(read),latest=read;
+ const previewRead=read,opening=checkPreviewRelease(previewRead),latest=path=>beforePreview(path,previewRead);
+ checkOpening(latest);
  read=path=>beforeOpening(path,latest);
  const studiofolder='docs/studio-menu-20261219/',base='36ebd731ced0436e93e33065021f2df5d233c39d';
  const updated=JSON.parse(read(studiofolder+'approval.json')),receipt=JSON.parse(read('docs/digibord-menu-20261208/live.json'));
@@ -208,6 +233,6 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:opening.liveSourceCommit,liveWorkerVersion:opening.liveWorkerVersion,liveAudioWorkerVersion:opening.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
- const latest=read;read=file=>beforeOpening(file,latest);
+ const previewRead=read,latest=path=>beforePreview(path,previewRead);read=file=>beforeOpening(file,latest);
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);
 }
