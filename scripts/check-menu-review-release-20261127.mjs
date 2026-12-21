@@ -151,6 +151,43 @@ const serverFiles=[
   "vite.config.ts"
 ];
 const currentChanges=()=>lines(git('diff','--name-only',worksheet15,serverSource)).sort();
+const lessonSource='c240240f1832765ab68a46e098d10a5bd8994157',lessonRecord='docs/lesson-start-20261221/approval.json';
+const lessonFiles=[
+  "components/product/board-exercises.tsx",
+  "components/product/classroom-boundary.tsx",
+  "components/product/teacher-classroom.tsx",
+  "components/product/teacher-materials.tsx",
+  "components/product/teacher-route-stage.tsx",
+  "lib/board-lessons.ts",
+  "lib/board.d.ts",
+  "lib/classroom-state.ts",
+  "lib/teacher-classroom.ts",
+  "lib/teacher-worksheets.ts",
+  "lib/worksheet-hash.ts",
+  "scripts/board-modules.mjs",
+  "scripts/check-menu-review-release-20261127.mjs",
+  "scripts/test-board-modules.mjs",
+  "scripts/test-menu-review-release-20261127.mjs",
+  "vite.config.ts"
+];
+function checkLessonRelease(read) {
+ const record=JSON.parse(read(lessonRecord));
+ git('merge-base','--is-ancestor',lessonSource,'HEAD');
+ assert.equal(record.approvedBy,'Nico');
+ assert.equal(record.publicationAuthorized,true);
+ assert.equal(record.liveSourceCommit,lessonSource);
+ assert.equal(record.liveWorkerVersion,'a00ac228-460f-4076-9840-ef3282387474');
+ assert.equal(record.liveAudioWorkerVersion,'f4ca5238-5a69-4dae-81d5-1a8fccd39430');
+ const changed=[...new Set([...lines(git('diff','--name-only',lessonSource)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ assert.deepEqual(changed,[...lessonFiles,lessonRecord].sort());
+ assert.deepEqual(Object.keys(record.files).sort(),lessonFiles);
+ for(const path of lessonFiles)assert.equal(createHash('sha256').update(read(path)).digest('hex'),record.files[path],path);
+ assert.equal(record.layout,'frozen');
+ return record;
+}
+function beforeLesson(read) {
+ return path=>lessonFiles.includes(path)?git('show',lessonSource+':'+path):read(path);
+}
 function checkServerRelease(read) {
  const record=JSON.parse(read(serverRecord));
  git('merge-base','--is-ancestor',serverSource,'HEAD');
@@ -159,7 +196,7 @@ function checkServerRelease(read) {
  assert.equal(record.liveSourceCommit,serverSource);
  assert.equal(record.liveWorkerVersion,'85d9cfb2-d86d-450a-927d-8b4d57973bbd');
  assert.equal(record.liveAudioWorkerVersion,'bf8b13d7-8a3d-4c0a-86d0-69243cdacf66');
- const changed=[...new Set([...lines(git('diff','--name-only',serverSource)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ const changed=lines(git('diff','--name-only',serverSource,lessonSource)).sort();
  assert.deepEqual(changed,[...serverFiles,serverRecord].sort());
  assert.deepEqual(Object.keys(record.files).sort(),serverFiles);
  for(const path of serverFiles)assert.equal(createHash('sha256').update(read(path)).digest('hex'),record.files[path],path);
@@ -213,7 +250,10 @@ function beforeOpening(path,read){
  return worksheetPaths.has(path)||openingPaths.includes(path) ? git('show',studioCommit+':'+path) : read(path);
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
- const opening=checkServerRelease(read),previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);
+ const opening=checkLessonRelease(read);
+ read=beforeLesson(read);
+ checkServerRelease(read);
+ const previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);
  checkPreviewRelease(previewRead);
  checkOpening(latest);
  read=path=>beforeOpening(path,latest);
@@ -269,6 +309,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:opening.liveSourceCommit,liveWorkerVersion:opening.liveWorkerVersion,liveAudioWorkerVersion:opening.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
+ read=beforeLesson(read);
  const previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);read=file=>beforeOpening(file,latest);
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);
 }

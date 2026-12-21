@@ -10,6 +10,4 @@ export function worksheetSelection(hash: string) {
   const round = query.get('round');
   return { lesson, round: (round === 'b' || round === 'c' ? round : 'a') as ClassroomRoute, fromLesson: query.get('from') === 'lesson' };
 }
-export function worksheetHash(lessonId: string, round: ClassroomRoute = 'a', fromLesson = false) {
-  return `#teacher/materials?lesson=${encodeURIComponent(lessonId)}&round=${round}${fromLesson ? '&from=lesson' : ''}`;
-}
+export {worksheetHash} from './worksheet-hash.ts';

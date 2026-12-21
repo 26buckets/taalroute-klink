@@ -33,7 +33,7 @@ test('hamburger publication requires recorded authorization',()=>assert.throws((
 test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
 
 test('startup approval uses the currently deployed worksheet and recording versions',()=>{
- const r=JSON.parse(readFileSync('docs/server-20261221/approval.json'));const checked=verifyMenuReviewRelease();
+ const r=JSON.parse(readFileSync('docs/lesson-start-20261221/approval.json'));const checked=verifyMenuReviewRelease();
  assert.equal(checked.liveSourceCommit,r.liveSourceCommit);assert.equal(checked.liveWorkerVersion,r.liveWorkerVersion);assert.equal(checked.liveAudioWorkerVersion,r.liveAudioWorkerVersion);
 });
 for (const path of ['components/product/teacher-classroom.tsx','vite.config.ts','docs/studio-menu-20261219/live.json']) {
@@ -57,3 +57,14 @@ test('teacher index is identical to all actual lessons',async()=>{
  assert.deepEqual(JSON.parse(readFileSync('data/teacher-list.json')),classroomLessons.map(({id,boardImage,word})=>({id,boardImage,word:{word:word.word}})));
 });
 test('server optimisation requires explicit authority',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/server-20261221/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
+
+test('lesson startup needs specific approval and a frozen appearance', () => {
+ for (const change of [{publicationAuthorized:false},{layout:'changed'}]) {
+  assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/lesson-start-20261221/approval.json'
+    ? JSON.stringify({...JSON.parse(readFileSync(p)),...change}) : readFileSync(p)));
+ }
+});
+test('unreviewed split module is rejected', () => {
+ assert.throws(()=>verifyMenuReviewRelease(p=>p==='scripts/board-modules.mjs'
+   ? Buffer.concat([readFileSync(p),Buffer.from('extra')]) : readFileSync(p)));
+});

@@ -11,7 +11,7 @@ import {
   type ClassroomState,
   type ClassroomRoute,
   type Variant,
-} from '@/lib/teacher-classroom';
+} from '@/lib/board-lessons';
 
 export { ClassroomBrand } from './classroom-brand';
 

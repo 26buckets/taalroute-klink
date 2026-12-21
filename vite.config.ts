@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/postcss';
+import { boardModules } from './scripts/board-modules.mjs';
 import vinext from 'vinext';
 import { defineConfig } from 'vite';
 import { staticAssetsAdapter } from '@vinext/cloudflare/cache/static-assets-adapter';
@@ -41,7 +42,7 @@ export default defineConfig(async () => {
         // Claim the shared framework and data first; only player-only dependencies may be deferred.
         { name: 'framework', test: /(?:vite\/preload-helper\.js$|node_modules\/vinext\/(?:dist\/utils\/deployment-id\.js|dist\/shims\/(?:internal\/hybrid-client-route-owner|use-merged-ref|image-config)\.js|node_modules\/ipaddr\.js\/lib\/ipaddr\.js)$|node_modules\/(?:react\/|react-dom\/|scheduler\/))/, priority: 100, includeDependenciesRecursively: true },
         // Core lesson data is shared. Keep preferences and the exercise player out of teacher startup.
-        { name: 'lesson-core', test: /(?:lib\/(?:package-content|sounds)\.ts|components\/product\/writing-board\.tsx)$/, priority: 60, includeDependenciesRecursively: true },
+        { name: 'lesson-core', test: /(?:lib\/(?:package-content|sounds)\.ts)$/, priority: 60, includeDependenciesRecursively: true },
         { name: 'route-settings', test: /(?:components\/product\/(?:route-settings|practice-workspace|exercise-view|exercise-listen|round-progress|sound-reference)\.tsx|components\/product\/alfa-c-docent\.css|components\/ui\/dialog\.tsx|lib\/(?:writing-answer|word-articles|learning-review)\.ts)$/, priority: 50, includeDependenciesRecursively: true },
         { name: 'learner-app', test: /components\/product\/learner-app\.tsx$/, priority: 40, includeDependenciesRecursively: true },
         { name: 'learner-rounds-player', test: /components\/product\/package-exercise-browser\.tsx$/, priority: 20, includeDependenciesRecursively: true },
@@ -62,6 +63,7 @@ export default defineConfig(async () => {
       ...(isCodexSeatbeltSandbox ? { useFsEvents: false, usePolling: true } : {}),
     } },
     plugins: [
+      boardModules(),
       compactLexiconPlugin(),
       precomputeConnectedContentPlugin(),
       vinext({ prerender: true, cache: { cdn: staticAssetsAdapter() } }),

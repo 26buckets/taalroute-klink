@@ -4,12 +4,11 @@ import nextLessons from '../data/klink-docent-extra-lessons-10-15.json' with { t
 import classroomContent from '../data/klink-docent-mat.json' with { type: 'json' };
 import routeContent from '../data/klink-docent-routes.json' with { type: 'json' };
 import { wordById } from './klink-curriculum.ts';
-import { classroomKey, rememberClassroomActive } from './classroom-visibility.ts';
-export { classroomHash, classroomMaterialsHash, classroomKey } from './classroom-visibility.ts';
+import { createClassroom } from './classroom-state.ts';
+export * from './classroom-state.ts';
 export { classroomContent };
 export const classroomRoutes = routeContent.routes;
 export type ClassroomRoute = keyof typeof classroomRoutes;
-export const routeIds: ClassroomRoute[] = ['a', 'b', 'c'];
 export function prerequisitesForRoute(route: ClassroomRoute, lessonId = 'mat') {
   return getClassroomLesson(lessonId).routes[route].tokens.map((token) => {
     const word = [...wordById.values()].find((word) => word.word === token);
@@ -24,11 +23,6 @@ export function prerequisitesForRoute(route: ClassroomRoute, lessonId = 'mat') {
 import { lessonPackages } from './package-content.ts';
 import { exercisesForLesson } from './taalroute-packages.ts';
 
-export const roundLabels = {
-  a: 'Stap 1 · Woord',
-  b: 'Stap 2 · Zin',
-  c: 'Stap 3 · Tekst',
-};
 export const matPack = lessonPackages.find((pack) =>
   pack.lessons.some((lesson) =>
     lesson.newWords?.includes(classroomContent.wordRef),
@@ -42,27 +36,6 @@ export const matWord = matPack.words.find(
 )!;
 export const matUnits = matWord.segmentation.split('|');
 export const matExercises = exercisesForLesson(matPack, matLesson);
-export type Variant = 'support' | 'basic' | 'extend';
-export const variants: { id: Variant; label: string; description: string }[] = [
-  {
-    id: 'support',
-    label: 'Voordoen',
-    description:
-      'Laat eerst een model zien. Benoem wat je doet en laat daarna nadoen.',
-  },
-  {
-    id: 'basic',
-    label: 'Samen doen',
-    description:
-      'Laat eerst proberen. Geef één aanwijzing en laat de cursist verdergaan.',
-  },
-  {
-    id: 'extend',
-    label: 'Zelfstandig',
-    description:
-      'Begin zonder voorbeeld. Laat lezen, handelen en zelf controleren.',
-  },
-];
 export type LessonPhase = {
   title: string;
   prompt: string;
@@ -167,182 +140,4 @@ export const classroomLessons = [
   const boardImage = 'boardImage' in content && typeof content.boardImage === 'string' ? content.boardImage : word.image;
   return { ...content, boardImage, pack, lesson, word, units: word.segmentation.split('|'), exercises: exercisesForLesson(pack, lesson) };
 });
-export function getClassroomLesson(lessonId = 'mat') {
-  return classroomLessons.find(lesson => lesson.id === lessonId) ?? classroomLessons[0];
-}
-export function classroomSoundId(units: string[], index: number) {
-  return units[index] === 'd' && index === units.length - 1 ? 't' : units[index];
-}
-export function phasesForRoute(route: ClassroomRoute, lessonId = 'mat'): LessonPhase[] {
-  const lesson = getClassroomLesson(lessonId);
-  const selected = route === 'a' ? lesson.phases : lesson.routes[route].phases;
-  return selected.map(phase => ({ ...phase, title: phase.title.replace(/^(?:Woord|Zin|Tekst)\s+\d+\.\s*/, '') }));
-}
-export function sequenceForRoute(route: ClassroomRoute, lessonId = 'mat') {
-  const lesson = getClassroomLesson(lessonId);
-  return route === 'a' ? lesson.units : lesson.routes[route].cards;
-}
-export function isCorrectSequence(route: ClassroomRoute, order: number[], lessonId = 'mat') {
-  const sequence = sequenceForRoute(route, lessonId);
-  return order.length === sequence.length && new Set(order).size === order.length &&
-    order.every(i => Number.isInteger(i) && i >= 0 && i < sequence.length) &&
-    order.map(i => sequence[i]).join(' ') === sequence.join(' ');
-}
-export const tools = [
-  'Klankbord',
-  'Leesplank',
-  'Woordbord',
-  'Spiegelbord',
-  'Schrijfbord',
-] as const;
-export type BoardTool = (typeof tools)[number];
-export type ClassroomState = {
-  lessonId: string;
-  ownSentence: string;
-  active: boolean;
-  variant: Variant;
-  route: ClassroomRoute;
-  order: number[];
-  textVersion: 1;
-  phase: number;
-  tiles: string[];
-  shown: boolean[];
-  image: boolean;
-  regular: boolean;
-  exerciseId?: string;
-};
-export function freshClassroom(
-  variant: Variant = 'basic',
-  route: ClassroomRoute = 'a',
-  lessonId = 'mat',
-): ClassroomState {
-  const lesson = getClassroomLesson(lessonId);
-  return {
-    lessonId: lesson.id,
-    ownSentence: '',
-    active: false,
-    variant,
-    route,
-    order: [],
-    textVersion: 1,
-    phase: 0,
-    tiles: lesson.units.map((unit, i) =>
-      variant === 'support' && i === 0 ? unit : '',
-    ),
-    shown: phases.map(
-      (_, i) =>
-        i <= 1 || (route !== 'a' && variant === 'support' &&
-        [3, route === 'c' ? 6 : 5].includes(i)),
-    ),
-    image: true,
-    regular: false,
-  };
-}
-export function restoreClassroom(raw: string | null): ClassroomState {
-  const fallback = freshClassroom();
-  if (!raw) return fallback;
-  fallback.active = true; // A damaged saved lesson must fail closed, never show private preparation.
-  try {
-    const value = JSON.parse(raw);
-    if (!value || typeof value !== 'object') return fallback;
-    const state = freshClassroom(
-      variants.some((v) => v.id === value.variant) ? value.variant : 'basic',
-      routeIds.includes(value.route) ? value.route : 'a',
-      typeof value.lessonId === 'string' ? value.lessonId : 'mat',
-    );
-    const lesson = getClassroomLesson(state.lessonId);
-    state.order = Array.isArray(value.order)
-      ? value.order.filter(
-          (i: unknown, index: number) =>
-            Number.isInteger(i) &&
-            Number(i) >= 0 &&
-            Number(i) < sequenceForRoute(state.route, state.lessonId).length &&
-            value.order.indexOf(i) === index,
-        )
-      : [];
-    // Old C card indexes belong to the replaced message, not this sentence.
-    if (state.route === 'c' && value.textVersion !== 1) state.order = [];
-    state.ownSentence = typeof value.ownSentence === 'string' ? value.ownSentence.slice(0, 160) : '';
-    state.active = value.active !== false;
-    state.phase =
-      Number.isInteger(value.phase) &&
-      value.phase >= 0 &&
-      value.phase < phases.length
-        ? value.phase
-        : 0;
-    state.tiles = lesson.units.map((_, i) => {
-      const t = value.tiles?.[i];
-      return typeof t === 'string' &&
-        lesson.units.includes(t) &&
-        value.tiles.slice(0, i + 1).filter((letter: unknown) => letter === t).length <= lesson.units.filter(letter => letter === t).length
-        ? t
-        : '';
-    });
-    state.shown = phases.map((_, i) => value.shown?.[i] === true);
-    state.image = value.image !== false;
-    state.regular = value.regular === true;
-    state.exerciseId = lesson.exercises.find(
-      (e) => e.exerciseId === value.exerciseId,
-    )?.exerciseId;
-    return state;
-  } catch {
-    return fallback;
-  }
-}
-let memory = freshClassroom();
-export function readClassroom() {
-  if (typeof window === 'undefined') return freshClassroom();
-  try {
-    const saved = sessionStorage.getItem(classroomKey);
-    if (saved !== null) memory = restoreClassroom(saved);
-  } catch {
-    /* Keep the current lesson if browser storage is unavailable. */
-  }
-  rememberClassroomActive(memory.active);
-  return memory;
-}
-export function saveClassroom(state: ClassroomState) {
-  memory = state;
-  rememberClassroomActive(state.active);
-  try {
-    sessionStorage.setItem(classroomKey, JSON.stringify(state));
-    sessionStorage.setItem(`${classroomKey}.${state.lessonId}`, JSON.stringify(state));
-    return true;
-  } catch {
-    return false;
-  }
-}
-export function readLessonClassroom(lessonId: string) {
-  try {
-    const raw = sessionStorage.getItem(`${classroomKey}.${lessonId}`) ?? sessionStorage.getItem(classroomKey);
-    if (raw) {
-      const state = restoreClassroom(raw);
-      if (state.lessonId === lessonId) return state;
-    }
-  } catch { /* Opening another lesson also works without storage. */ }
-  return freshClassroom('basic', 'a', lessonId);
-}
-export function placeTile(tiles: string[], letter: string, position?: number, lessonId = 'mat') {
-  const units = getClassroomLesson(lessonId).units;
-  const target = position ?? units.findIndex((_, i) => !tiles[i]);
-  if (!units.includes(letter) || target < 0 || target >= units.length) return tiles;
-  if (tiles[target] === letter) return tiles;
-  const next = units.map((_, i) => tiles[i] ?? '');
-  const previous = tiles.filter(value => value === letter).length >= units.filter(value => value === letter).length ? tiles.indexOf(letter) : -1;
-  next[target] = letter;
-  if (previous >= 0 && previous !== target) next[previous] = tiles[target] ?? '';
-  return next;
-}
-export function parseSoundRegistry(value: unknown): Record<string, string> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  return Object.fromEntries(
-    matUnits.flatMap((id) => {
-      const src = (value as Record<string, unknown>)[id];
-      return typeof src === 'string' &&
-        /^\/klank-audio\/docent\/[^/?#]+\.(wav|mp3|m4a)$/.test(src) &&
-        !src.includes('..')
-        ? [[id, src]]
-        : [];
-    }),
-  );
-}
+export const { getClassroomLesson, phasesForRoute, sequenceForRoute, isCorrectSequence, freshClassroom, restoreClassroom, readClassroom, saveClassroom, readLessonClassroom, placeTile, parseSoundRegistry } = createClassroom(classroomLessons);
