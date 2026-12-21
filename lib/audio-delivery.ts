@@ -1,6 +1,6 @@
 import delivery from '../data/klink-audio-bundle-index.json' with { type: 'json' };
 import {audioBundleBucket, AUDIO_BUNDLE_LIMIT} from './audio-bundle-key.ts';
-import {isWithdrawnAudio} from './audio-policy.ts';
+import {isWithdrawnAudio} from './audio-withdrawal.ts';
 import {repairedAudioSource} from './audio-repairs.ts';
 import {fetchWordRecording, type PackedWordRecording} from './word-listening.ts';
 

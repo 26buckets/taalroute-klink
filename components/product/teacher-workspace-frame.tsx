@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ArrowLeft, BookOpen, Presentation } from 'lucide-react';
-import { ClassroomBrand } from './teacher-route-stage';
+import { ClassroomBrand } from './classroom-brand';
 
 export function TeacherWorkspaceFrame({
   view,

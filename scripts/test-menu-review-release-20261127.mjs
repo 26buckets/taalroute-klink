@@ -33,7 +33,7 @@ test('hamburger publication requires recorded authorization',()=>assert.throws((
 test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
 
 test('startup approval uses the currently deployed worksheet and recording versions',()=>{
- const r=JSON.parse(readFileSync('docs/lesson-thumb-20261220/approval.json'));const checked=verifyMenuReviewRelease();
+ const r=JSON.parse(readFileSync('docs/server-20261221/approval.json'));const checked=verifyMenuReviewRelease();
  assert.equal(checked.liveSourceCommit,r.liveSourceCommit);assert.equal(checked.liveWorkerVersion,r.liveWorkerVersion);assert.equal(checked.liveAudioWorkerVersion,r.liveAudioWorkerVersion);
 });
 for (const path of ['components/product/teacher-classroom.tsx','vite.config.ts','docs/studio-menu-20261219/live.json']) {
@@ -51,3 +51,9 @@ test('DigiBord removal rejects an unrelated header change even with a matching r
 test('DigiBord removal needs its own authorization',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/digibord-menu-20261208/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
 
 test('lesson previews require current approval',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/lesson-thumb-20261220/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));
+
+test('teacher index is identical to all actual lessons',async()=>{
+ const {classroomLessons}=await import('../lib/teacher-classroom.ts');
+ assert.deepEqual(JSON.parse(readFileSync('data/teacher-list.json')),classroomLessons.map(({id,boardImage,word})=>({id,boardImage,word:{word:word.word}})));
+});
+test('server optimisation requires explicit authority',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/server-20261221/approval.json'?JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}):readFileSync(p))));

@@ -17,8 +17,26 @@ const loadTeacher = () => {
   if (import.meta.env.SSR) throw new Error('Teacher workspaces load in the browser.');
   return teacherModule ??= loadTeacherWithRecovery(() => import('./teacher-classroom'));
 };
-const TeacherClassroom = lazy(() => loadTeacher().then(m => ({ default: m.TeacherClassroom })));
+const FullClassroom = lazy(() => loadTeacher().then(m => ({ default: m.TeacherClassroom })));
 const TeacherMaterials = lazy(() => loadTeacher().then(m => ({ default: m.TeacherMaterials })));
+
+const loadPicker = () => loadTeacherWithRecovery(() => import('./lesson-picker'));
+const Picker = lazy(() => loadPicker().then(m => ({ default: m.LessonPicker })));
+function needsLesson() {
+  return readClassroomActive() || new URLSearchParams(location.hash.split('?')[1]).has('lesson');
+}
+function TeacherClassroom({onActiveChange}: {onActiveChange:(active:boolean)=>void}) {
+  const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<string | null>(() => needsLesson() ? '' : null);
+  useLayoutEffect(() => {
+    const restore = () => { if (needsLesson()) setChosen(''); };
+    restore();
+    window.addEventListener('hashchange',restore);
+    return () => window.removeEventListener('hashchange',restore);
+  }, []);
+  if (chosen === null) return <Picker start={setChosen} lessonQuery={query} setLessonQuery={setQuery} />;
+  return <FullClassroom initialLesson={chosen} initialQuery={query} onActiveChange={onActiveChange}/>;
+}
 
 // Check before showing any route: Back and reload must not reveal teacher-only material.
 export function ClassroomBoundary({ children }: { children: ReactNode }) {
@@ -27,7 +45,7 @@ export function ClassroomBoundary({ children }: { children: ReactNode }) {
     let cancelled = false;
     const loaded = () => { if (!cancelled) setWorkspaceLoaded(true); };
     const preload = readClassroomActive() || window.location.hash.startsWith(classroomHash)
-      ? loadTeacher()
+      ? (needsLesson() ? loadTeacher() : loadPicker())
       : /^#(?:learner|teacher)/.test(window.location.hash)
         ? loadPracticeWorkspace(window.location.hash.startsWith('#learner') ? 'learner' : 'teacher') : Promise.resolve();
     void preload.then(loaded, loaded);

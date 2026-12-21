@@ -132,7 +132,42 @@ const worksheetPaths=new Set(lines(git('diff','--name-only',studioCommit,workshe
 const previousOpening='6c12b0dce17ba57855ca2c1ff476d6668798e2c8', worksheet15='87c5d143e5142e6685bd93918bcc9a78004537ca';
 const previewRecord='docs/lesson-thumb-20261220/approval.json';
 const previousChanges=lines(git('diff','--name-only',previousOpening,worksheet15));
-const currentChanges=()=>[...new Set([...lines(git('diff','--name-only',worksheet15)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+const serverSource='9775fc1c5e71add7935a1933ce4a2d42f3af7cb6';
+const serverRecord='docs/server-20261221/approval.json';
+const serverFiles=[
+  "components/product/classroom-boundary.tsx",
+  "components/product/classroom-brand.tsx",
+  "components/product/lesson-picker.tsx",
+  "components/product/teacher-classroom.tsx",
+  "components/product/teacher-route-stage.tsx",
+  "components/product/teacher-workspace-frame.tsx",
+  "data/teacher-list.json",
+  "lib/audio-delivery.ts",
+  "lib/audio-policy.ts",
+  "lib/audio-withdrawal.ts",
+  "lib/media-player.ts",
+  "scripts/check-menu-review-release-20261127.mjs",
+  "scripts/test-menu-review-release-20261127.mjs",
+  "vite.config.ts"
+];
+const currentChanges=()=>lines(git('diff','--name-only',worksheet15,serverSource)).sort();
+function checkServerRelease(read) {
+ const record=JSON.parse(read(serverRecord));
+ git('merge-base','--is-ancestor',serverSource,'HEAD');
+ assert.equal(record.approvedBy,'Nico');
+ assert.equal(record.publicationAuthorized,true);
+ assert.equal(record.liveSourceCommit,serverSource);
+ assert.equal(record.liveWorkerVersion,'85d9cfb2-d86d-450a-927d-8b4d57973bbd');
+ assert.equal(record.liveAudioWorkerVersion,'bf8b13d7-8a3d-4c0a-86d0-69243cdacf66');
+ const changed=[...new Set([...lines(git('diff','--name-only',serverSource)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ assert.deepEqual(changed,[...serverFiles,serverRecord].sort());
+ assert.deepEqual(Object.keys(record.files).sort(),serverFiles);
+ for(const path of serverFiles)assert.equal(createHash('sha256').update(read(path)).digest('hex'),record.files[path],path);
+ return record;
+}
+function beforeServer(read) {
+ return path=>serverFiles.includes(path)?git('show',serverSource+':'+path):read(path);
+}
 function checkPreviewRelease(read){
  const r=JSON.parse(read(previewRecord));
  assert.equal(r.approvedBy,'Nico');assert.equal(r.publicationAuthorized,true);
@@ -178,7 +213,8 @@ function beforeOpening(path,read){
  return worksheetPaths.has(path)||openingPaths.includes(path) ? git('show',studioCommit+':'+path) : read(path);
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
- const previewRead=read,opening=checkPreviewRelease(previewRead),latest=path=>beforePreview(path,previewRead);
+ const opening=checkServerRelease(read),previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);
+ checkPreviewRelease(previewRead);
  checkOpening(latest);
  read=path=>beforeOpening(path,latest);
  const studiofolder='docs/studio-menu-20261219/',base='36ebd731ced0436e93e33065021f2df5d233c39d';
@@ -233,6 +269,6 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:opening.liveSourceCommit,liveWorkerVersion:opening.liveWorkerVersion,liveAudioWorkerVersion:opening.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
- const previewRead=read,latest=path=>beforePreview(path,previewRead);read=file=>beforeOpening(file,latest);
+ const previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);read=file=>beforeOpening(file,latest);
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);
 }

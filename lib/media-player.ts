@@ -1,5 +1,5 @@
 import type { AudioOptions } from './package-content';
-import { isWithdrawnAudio } from './audio-policy.ts';
+import { isWithdrawnAudio } from './audio-withdrawal.ts';
 import { repairedAudioSource } from './audio-repairs.ts';
 import { fetchWordRecording } from './word-listening.ts';
 import { audioDeliveryBlob, requiresAudioBundle } from './audio-delivery.ts';
