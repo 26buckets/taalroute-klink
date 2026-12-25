@@ -151,6 +151,35 @@ const serverFiles=[
   "vite.config.ts"
 ];
 const currentChanges=()=>lines(git('diff','--name-only',worksheet15,serverSource)).sort();
+const cornersSource='494ee8cbdc0b82ad2748f3abbb291335e7ae4cdc',cornersRecord='docs/menuhoeken-20261225/approval.json';
+const cornersFiles=[
+  "app/layout.tsx",
+  "public/taalroute-menu/menu-assets.json",
+  "public/taalroute-menu/menu-controls.651e7bda33291fe1.js",
+  "public/taalroute-menu/menu-controls.9c292b2390540dfc.css",
+  "public/taalroute-menu/menu-controls.css",
+  "public/taalroute-menu/menu-controls.js",
+  "scripts/check-menu-review-release-20261127.mjs",
+  "scripts/test-menu-review-release-20261127.mjs"
+];
+function checkCornersRelease(read) {
+ const record=JSON.parse(read(cornersRecord));
+ git('merge-base','--is-ancestor',cornersSource,'HEAD');
+ assert.equal(record.approvedBy,'Nico');
+ assert.equal(record.publicationAuthorized,true);
+ assert.equal(record.liveSourceCommit,cornersSource);
+ assert.equal(record.liveWorkerVersion,'227f5118-89dd-42f4-aa0e-245e9d7a98ee');
+ assert.equal(record.liveAudioWorkerVersion,'f889f7f4-9226-4e02-b559-06cdfc67d170');
+ const changed=[...new Set([...lines(git('diff','--name-only',cornersSource)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ assert.deepEqual(changed,[...cornersFiles,cornersRecord].sort());
+ assert.deepEqual(Object.keys(record.files).sort(),cornersFiles);
+ for(const path of cornersFiles)assert.equal(createHash('sha256').update(read(path)).digest('hex'),record.files[path],path);
+ assert.equal(record.layout,'frozen');
+ return record;
+}
+function beforeCorners(read) {
+ return path=>cornersFiles.includes(path)?git('show',cornersSource+':'+path):read(path);
+}
 const lessonSource='c240240f1832765ab68a46e098d10a5bd8994157',lessonRecord='docs/lesson-start-20261221/approval.json';
 const lessonFiles=[
   "components/product/board-exercises.tsx",
@@ -178,7 +207,7 @@ function checkLessonRelease(read) {
  assert.equal(record.liveSourceCommit,lessonSource);
  assert.equal(record.liveWorkerVersion,'a00ac228-460f-4076-9840-ef3282387474');
  assert.equal(record.liveAudioWorkerVersion,'f4ca5238-5a69-4dae-81d5-1a8fccd39430');
- const changed=[...new Set([...lines(git('diff','--name-only',lessonSource)),...lines(git('ls-files','--others','--exclude-standard'))])].sort();
+ const changed=lines(git('diff','--name-only',lessonSource,cornersSource)).sort();
  assert.deepEqual(changed,[...lessonFiles,lessonRecord].sort());
  assert.deepEqual(Object.keys(record.files).sort(),lessonFiles);
  for(const path of lessonFiles)assert.equal(createHash('sha256').update(read(path)).digest('hex'),record.files[path],path);
@@ -250,7 +279,9 @@ function beforeOpening(path,read){
  return worksheetPaths.has(path)||openingPaths.includes(path) ? git('show',studioCommit+':'+path) : read(path);
 }
 export function verifyMenuReviewRelease(read = readFileSync) {
- const opening=checkLessonRelease(read);
+ const opening=checkCornersRelease(read);
+ read=beforeCorners(read);
+ checkLessonRelease(read);
  read=beforeLesson(read);
  checkServerRelease(read);
  const previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);
@@ -309,6 +340,7 @@ export function verifyMenuReviewRelease(read = readFileSync) {
  return {...release,performance,removal,docentFiles:docent.files,digibord,liveSourceCommit:opening.liveSourceCommit,liveWorkerVersion:opening.liveWorkerVersion,liveAudioWorkerVersion:opening.liveAudioWorkerVersion};
 }
 export function readBeforeMenuReview(path, release, read = readFileSync) {
+ read=beforeCorners(read);
  read=beforeLesson(read);
  const previewRead=beforeServer(read),latest=path=>beforePreview(path,previewRead);read=file=>beforeOpening(file,latest);
  return Object.hasOwn(release.files,path) ? git('show',menuBaseline+':'+path) : Object.hasOwn(release.docentFiles||{},path) ? git('show',docentSource+':'+path) : Object.hasOwn(release.performance?.before||{},path) ? git('show',performanceSource+':'+path) : read(path);

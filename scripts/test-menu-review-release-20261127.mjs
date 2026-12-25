@@ -33,7 +33,7 @@ test('hamburger publication requires recorded authorization',()=>assert.throws((
 test('unreviewed hamburger CSS is rejected',()=>assert.throws(()=>verifyMenuReviewRelease(p=>p==='public/taalroute-menu/menu-controls.css'?Buffer.concat([readFileSync(p),Buffer.from('changed')]):readFileSync(p))));
 
 test('startup approval uses the currently deployed worksheet and recording versions',()=>{
- const r=JSON.parse(readFileSync('docs/lesson-start-20261221/approval.json'));const checked=verifyMenuReviewRelease();
+ const r=JSON.parse(readFileSync('docs/menuhoeken-20261225/approval.json'));const checked=verifyMenuReviewRelease();
  assert.equal(checked.liveSourceCommit,r.liveSourceCommit);assert.equal(checked.liveWorkerVersion,r.liveWorkerVersion);assert.equal(checked.liveAudioWorkerVersion,r.liveAudioWorkerVersion);
 });
 for (const path of ['components/product/teacher-classroom.tsx','vite.config.ts','docs/studio-menu-20261219/live.json']) {
@@ -67,4 +67,9 @@ test('lesson startup needs specific approval and a frozen appearance', () => {
 test('unreviewed split module is rejected', () => {
  assert.throws(()=>verifyMenuReviewRelease(p=>p==='scripts/board-modules.mjs'
    ? Buffer.concat([readFileSync(p),Buffer.from('extra')]) : readFileSync(p)));
+});
+
+test('menu corners require explicit authorization',()=>{
+ assert.throws(()=>verifyMenuReviewRelease(p=>p==='docs/menuhoeken-20261225/approval.json'
+  ? JSON.stringify({...JSON.parse(readFileSync(p)),publicationAuthorized:false}) : readFileSync(p)));
 });

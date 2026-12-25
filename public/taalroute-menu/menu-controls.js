@@ -30,7 +30,7 @@
     const guide = document.createElement('button');
     guide.type = 'button';
     guide.className = 'tr-teacher-shortcut';
-    guide.style.setProperty('border-radius', '8px', 'important');
+    guide.style.setProperty('border-radius', '6px', 'important');
     guide.innerHTML = icon('book')+'<span>Docentenhandleiding</span>';
     // Forward to the real action: dialogs, client routes and context links keep their handlers.
     guide.addEventListener('click', () => manual.click());
@@ -39,7 +39,7 @@
     if (teacherHref) {
       const teacher = document.createElement('a');
       teacher.className = 'tr-teacher-shortcut';
-      teacher.style.setProperty('border-radius', '8px', 'important');
+      teacher.style.setProperty('border-radius', '6px', 'important');
       teacher.href = teacherHref;
       teacher.innerHTML = icon('teacher')+'<span>Klink+docent</span>';
       if (new URL(teacher.href).origin !== location.origin) {

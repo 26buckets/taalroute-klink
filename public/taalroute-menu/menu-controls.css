@@ -174,3 +174,22 @@ html[data-theme=dark] body .tr-settings-panel.tr-settings-panel{--tr-menu-surfac
 .tr-settings-panel.tr-settings-panel a:not(.tr-teacher-shortcut):not([data-teacher-menu-original])>svg{display:none!important}
 .tr-settings-panel.tr-settings-panel>.desktop-help{display:none!important}
 .tr-settings-panel.tr-settings-panel [hidden]{display:none!important}
+
+/* TR UI 001-R3 · Soft Editorial · Nico 2026-12-25 */
+@layer trMenuCorners {
+  @media screen {
+    :is(.hdr001-fullscreen, .hdr001-menu-trigger, .muz-screen-button, .tr-hdr001-screen, .tr-actions-trigger,
+        .suite-controls .icon-button, .header-icon-button, .taalroute-header .icon-button),
+    .taalroute-suite-links .tr-suite-row,
+    .tr-settings-panel :is(button, a, summary, .tr-menu-modes),
+    .header-help-menu :is(button, a, summary) {
+      border-radius: 4px !important;
+    }
+    .tr-settings-panel :is(.tr-teacher-shortcut, .tr-menu-manual, input[type="search"], input[type="text"], select) {
+      border-radius: 6px !important;
+    }
+    :is(.taalroute-suite-links, .tr-settings-panel, .header-help-menu) {
+      border-radius: 8px !important;
+    }
+  }
+}
